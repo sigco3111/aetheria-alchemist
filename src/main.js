@@ -6,7 +6,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.2.0';
+export const VERSION = 'v0.2.1';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -280,12 +280,29 @@ function buildIsland(i) {
   islands.push(isl);
   return isl;
 }
+let circleTex = null, runeTex = null;
+function drawCircle(inner) {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.translate(256, 256); g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineCap = 'round';
+  const poly = (n, r, rot, w) => { g.lineWidth = w; g.beginPath(); for (let k = 0; k <= n; k++) { const a = rot + k / n * Math.PI * 2; g[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); };
+  if (!inner) {
+    for (const [r, w] of [[240, 7], [226, 2], [176, 3]]) { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+    for (let k = 0; k < 24; k++) { g.save(); g.rotate(k / 24 * Math.PI * 2); g.fillRect(-2, -224, 4, k % 2 ? 10 : 22); g.restore(); }
+    for (let k = 0; k < 12; k++) { g.save(); g.rotate(k / 12 * Math.PI * 2); g.lineWidth = 3; g.beginPath(); g.moveTo(-9, -204); g.lineTo(0, -184); g.lineTo(9, -204); g.moveTo(0, -214); g.lineTo(0, -194); g.stroke(); g.restore(); }
+  } else {
+    g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 150, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, 60, 0, 7); g.stroke();
+    poly(3, 150, -Math.PI / 2, 5); poly(3, 150, Math.PI / 2, 5); poly(6, 100, 0, 3);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; g.beginPath(); g.arc(Math.cos(a) * 150, Math.sin(a) * 150, 9, 0, 7); g.fill(); }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
 function makePad(color, r) {
-  const g = new THREE.Group();
-  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending });
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 40), mat); disc.rotation.x = -Math.PI / 2; g.add(disc);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.07, 6, 48), new THREE.MeshBasicMaterial({ color })); ring.rotation.x = Math.PI / 2; g.add(ring);
-  g.userData.mat = mat; g.userData.disc = disc; return g;
+  const g = new THREE.Group(); circleTex = circleTex || drawCircle(false); runeTex = runeTex || drawCircle(true);
+  const mat = new THREE.MeshBasicMaterial({ color, map: circleTex, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
+  const mat2 = new THREE.MeshBasicMaterial({ color, map: runeTex, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending })); glow.rotation.x = -Math.PI / 2; g.add(glow);
+  const disc = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.1, r * 2.1), mat); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.02; g.add(disc);
+  const inner = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.1, r * 2.1), mat2); inner.rotation.x = -Math.PI / 2; inner.position.y = 0.03; g.add(inner);
+  g.userData.mat = mat; g.userData.mat2 = mat2; g.userData.disc = disc; g.userData.inner = inner; return g;
 }
 
 // rings (payment points)
@@ -326,6 +343,7 @@ function ringTitle(rg) {
   }
 }
 function ringFinish(rg) {
+  fxPlay('power', rg.x !== undefined ? rg.x : player.pos.x, 0, rg.z !== undefined ? rg.z : player.pos.z);
   switch (rg.kind) {
     case 'bridge': S.bridges[rg.i] = true; buildBridge(rg.i); sfx.done(); toast(`다리 완성! ${ISLANDS[rg.i + 1].name} 해금`); break;
     case 'cap': S.capLv++; sfx.done(); toast(`배낭 용량 ${cap()}`); break;
@@ -421,7 +439,7 @@ function updateRobots(dt) {
       else if (r.carry > 0) r.state = 'sell';
     } else if (r.state === 'sell') {
       goal = isl.padWorld.clone();
-      if (Math.hypot(goal.x - r.pos.x, goal.z - r.pos.z) < 1.2) { const gain = r.carry * ISLANDS[r.i].value; S.money += gain; S.earned += gain; S.sold += r.carry; floatText(r.pos.clone().setY(2), '+' + fmt(gain)); sfxThrottle('sell'); burst(r.pos.clone().setY(1), 0xffe27a, 8, 2, 3); r.carry = 0; r.state = 'seek'; }
+      if (Math.hypot(goal.x - r.pos.x, goal.z - r.pos.z) < 1.2) { const gain = r.carry * ISLANDS[r.i].value; S.money += gain; S.earned += gain; S.sold += r.carry; floatText(r.pos.clone().setY(2), '+' + fmt(gain)); fxPlay('heal', r.pos.x, 0, r.pos.z); sfxThrottle('sell'); burst(r.pos.clone().setY(1), 0xffe27a, 8, 2, 3); r.carry = 0; r.state = 'seek'; }
     }
     let moving = false;
     if (goal) { const dx = goal.x - r.pos.x, dz = goal.z - r.pos.z, d = Math.hypot(dx, dz) || 1; const st = Math.min(d, sp * dt); r.pos.x += dx / d * st; r.pos.z += dz / d * st; r.obj.rotation.y = Math.atan2(dx, dz); moving = true; }
@@ -433,7 +451,21 @@ const lastSfx = {};
 function sfxThrottle(n, ms = 120) { const t = performance.now(); if (!lastSfx[n] || t - lastSfx[n] > ms) { lastSfx[n] = t; sfx[n](); } }
 
 // ---------------------------------------------------------------- mining / selling / contracts
+const fx = { ok: false, ctx: null, eff: {}, h: [] };
+async function initFx() {
+  try {
+    const rt = window.effekseer; if (!rt || qs.get('fx') !== '1') return; const gl = renderer.getContext();
+    await new Promise((res, rej) => rt.initRuntime('fx/effekseer.wasm', res, rej));
+    fx.ctx = rt.createContext(); fx.ctx.init(gl, { instanceMaxCount: 4000, squareMaxCount: 12000 });
+    const load = (id, url, sc) => new Promise((res) => { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); const e = fx.ctx.loadEffect(url, sc, () => { fx.eff[id] = e; res(); }, () => res()); });
+    await Promise.all([load('heal', 'fx/effects/nextsoft/MagicHeal2.efk', 0.22), load('power', 'fx/effects/nextsoft/PowerUp.efk', 0.3), load('hit', 'fx/effects/andrewfm/hit_eff.efk', 0.12)]);
+    fx.ok = true;
+  } catch (e) { console.warn('fx off', e && e.message); }
+}
+function fxPlay(id, x, y, z, sc = 1) { if (!fx.ok || !fx.eff[id]) return; const h = fx.ctx.play(fx.eff[id], x, y, z); if (sc !== 1) h.setScale(sc, sc, sc); }
+function fxDraw(dt) { if (!fx.ok) return; fx.ctx.update(Math.min(dt, 0.05) * 60); camera.updateMatrixWorld(); fx.ctx.setProjectionMatrix(camera.projectionMatrix.elements); fx.ctx.setCameraMatrix(camera.matrixWorldInverse.elements); renderer.getContext().useProgram(null); fx.ctx.draw(); renderer.resetState(); }
 function mineCrystal(c, byPlayer) {
+  fxPlay('hit', c.wx, 0.8, c.wz);
   c.alive = false; c.t = RESPAWN; c.obj.visible = false; const isl = islands[islandAt(c.wx)];
   const col = isl.th.crystal; burst(V(c.wx, 0.8, c.wz), col, 12, 3.5, 4.5);
   if (byPlayer) { S.mined++; player.stack++; sfxThrottle('mine', 50); sfx.mine(player.stack); const from = V(c.wx, 0.9, c.wz); fly(from, () => player.pos.clone().setY(1.0), col, 0.28, () => refreshStack()); }
@@ -463,7 +495,7 @@ function updatePads(dt) {
     if (player.delT > 0.07) { player.delT = 0; player.stack--; contract.got++; refreshStack(); sfxThrottle('sell', 60); const from = player.pos.clone().setY(1.0); fly(from, () => isl.shuttleWorld.clone().setY(1.6), isl.th.crystal, 0.22, null, 0.8);
       if (contract.got >= contract.need) { S.money += contract.reward; S.earned += contract.reward; S.contracts++; floatText(player.pos.clone().setY(2.4), '+' + fmt(contract.reward) + ' 계약 완료!'); sfx.done(); toast('계약 완료! 보너스 지급'); burst(isl.shuttleWorld.clone().setY(1.2), 0xffd04a, 40, 5, 6, 1); contract = null; contractCd = 18; } }
   }
-  for (const it of islands) { it.padMat.opacity = 0.25 + 0.1 * Math.sin(G.time * 3 + it.i) + (it === isl && on ? 0.25 : 0); it.spadMat.opacity = contract && contract.i === it.i ? 0.35 + 0.12 * Math.sin(G.time * 4) : 0.12; }
+  for (const it of islands) { it.padMat.opacity = 0.35 + 0.1 * Math.sin(G.time * 3 + it.i) + (it === isl && on ? 0.3 : 0); for (const q of [it.pad, it.spad]) { q.userData.mat2.opacity = q.userData.mat.opacity; q.userData.disc.rotation.z = G.time * 0.25; q.userData.inner.rotation.z = -G.time * 0.5; } it.spadMat.opacity = contract && contract.i === it.i ? 0.35 + 0.12 * Math.sin(G.time * 4) : 0.12; }
 }
 function updateRings(dt) {
   for (const rg of rings) {
@@ -481,7 +513,7 @@ function updateRings(dt) {
     } else if (rg.paid > 0 && d > rg.r + 1.2) { // refund when leaving (keeps progress, no loss)
     }
     rg.fill.scale.setScalar(Math.max(0.001, rg.cost ? rg.paid / rg.cost : 0));
-    rg.pad.userData.mat.opacity = 0.28 + 0.12 * Math.sin(G.time * 3 + rg.x) + (d < rg.r + 0.2 ? 0.2 : 0);
+    { const o = 0.5 + 0.12 * Math.sin(G.time * 3 + rg.x) + (d < rg.r + 0.2 ? 0.3 : 0); rg.pad.userData.mat.opacity = o; rg.pad.userData.mat2.opacity = o; rg.pad.userData.disc.rotation.z = G.time * 0.25; rg.pad.userData.inner.rotation.z = -G.time * 0.5; }
   }
 }
 function updateLabels() {
@@ -608,7 +640,7 @@ function frame(now) {
   }
   // adaptive quality
   if (dt > 0) { G.fpsAcc += dt; G.fpsN++; if (G.fpsAcc > 2) { const fps = G.fpsN / G.fpsAcc; G.fps = fps; if (fps < 30 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); composer.setPixelRatio(pixelRatio); renderer.setPixelRatio(pixelRatio); resize(); } else if (fps < 24 && bloomOn) { bloomOn = false; } G.fpsAcc = 0; G.fpsN = 0; } }
-  bloom.enabled = bloomOn; if (bloomOn) composer.render(); else renderer.render(scene, camera);
+  bloom.enabled = bloomOn; if (bloomOn) composer.render(); else renderer.render(scene, camera); fxDraw(dt);
 }
 
 // ---------------------------------------------------------------- UI wiring
@@ -648,7 +680,8 @@ async function init() {
   if (has && S.money + S.mined > 0) { $('reset').classList.remove('hidden'); $('play').textContent = '이어하기'; }
   requestAnimationFrame(frame);
   // debug / test hooks
-  window.__g = { S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
+  initFx();
+window.__g = { S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
   if (qs.get('auto') === '1') { startGame(); }
 }
 init();
