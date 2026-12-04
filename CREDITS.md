@@ -11,3 +11,7 @@
 ## UI themes (opt-in with ?ui=a|b|c)
 - Kenney UI Pack - Adventure and Fantasy UI Borders: CC0, https://kenney.nl
 - Jua (Sun Young Kim) and Black Han Sans (Zess Type): SIL OFL 1.1, via Google Fonts
+
+## Models (v0.2.7)
+- Engineer, Skeleton Golem: KayKit Adventurers / Skeletons by Kay Lousberg, CC0, www.kaylousberg.com
+- Pirate ship (large): Kenney Pirate Kit, CC0, https://kenney.nl (balloon and propeller added in code)

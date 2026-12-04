@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.2.6';
+export const VERSION = 'v0.2.7';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -51,7 +51,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
-{ const u = qs.get('ui'); if (u) document.body.classList.add('ui-' + u); }
+{ const u = qs.get('ui') || 'a'; if (u && u !== 'none') document.body.classList.add('ui-' + u); }
 const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 220);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
@@ -84,7 +84,7 @@ addEventListener('resize', resize); resize();
 // ---------------------------------------------------------------- assets
 const loader = new GLTFLoader();
 const models = {};
-const MODEL_LIST = ['Astronaut', 'Mech', 'RobotExpressive', 'Base_Large', 'Geodesic_Dome', 'Building_L', 'House_Pod', 'Solar_Panel', 'Roof_Antenna', 'Rock_Large', 'Rock', 'Spaceship', 'Plant', 'Tree_Spikes', 'Tree_Light', 'Tree_Lava', 'Rover', 'Pickup_Crate', 'Planet', 'Solar_Panel_Ground', 'Round_Rover'];
+const MODEL_LIST = ['Engineer', 'SkeletonGolem', 'ShipLarge', 'Astronaut', 'Mech', 'RobotExpressive', 'Base_Large', 'Geodesic_Dome', 'Building_L', 'House_Pod', 'Solar_Panel', 'Roof_Antenna', 'Rock_Large', 'Rock', 'Spaceship', 'Plant', 'Tree_Spikes', 'Tree_Light', 'Tree_Lava', 'Rover', 'Pickup_Crate', 'Planet', 'Solar_Panel_Ground', 'Round_Rover'];
 const SKIES = ['dark', 'day', 'galaxy', 'nebula', 'band'];
 const skyTex = {};
 async function loadAll() {
@@ -113,7 +113,25 @@ function cloneModel(name, targetH, opts = {}) {
     mixer = new THREE.AnimationMixer(root);
     for (const c of g.animations) { anims[c.name.replace(/^.*\|/, '')] = mixer.clipAction(c); }
   }
-  return { obj: wrap, anims, mixer };
+  return { obj: wrap, anims, mixer, inner: root, baseY: root.position.y };
+}
+// static rigs (no clips): simple bob and lean
+function bobModel(m, t, moving) {
+  if (!m || !m.inner || m.mixer) return;
+  const f = moving ? 11 : 2.2, a = moving ? 0.07 : 0.025;
+  m.inner.position.y = m.baseY + Math.abs(Math.sin(t * f)) * a * (moving ? 1 : 0.6);
+  m.inner.rotation.z = moving ? Math.sin(t * f) * 0.07 : 0;
+  m.inner.rotation.x = moving ? 0.08 : 0;
+}
+function makeAirship(h) {
+  const s = cloneModel('ShipLarge', h); const g = new THREE.Group(); s.inner.rotation.y = -Math.PI / 2; g.add(s.obj);
+  const bb = new THREE.Box3().setFromObject(s.obj); const L = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
+  const bal = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshStandardMaterial({ color: 0xd9483b, roughness: 0.6 })); bal.scale.set(L * 0.42, L * 0.34, L * 0.3); bal.position.y = h + L * 0.38; bal.castShadow = true; g.add(bal);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 28), new THREE.MeshStandardMaterial({ color: 0xf3e2b0 })); band.rotation.x = Math.PI / 2; band.scale.set(L * 0.42, L * 0.3, L * 0.34); band.position.y = bal.position.y; g.add(band);
+  const rope = new THREE.MeshStandardMaterial({ color: 0x6b4a2a });
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const a = new THREE.Vector3(x * L * 0.1, h * 0.7, z * L * 0.08), b = new THREE.Vector3(x * L * 0.25, bal.position.y - L * 0.2, z * L * 0.17); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, a.distanceTo(b), 4), rope); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); g.add(c); }
+  const prop = new THREE.Group(); for (let k = 0; k < 3; k++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.06, L * 0.2, 0.12), new THREE.MeshStandardMaterial({ color: 0xb08a4a })); bl.rotation.x = k * 2.094; bl.position.y = 0; prop.add(bl); } prop.rotation.z = Math.PI / 2; prop.position.set(-L * 0.52, h * 0.35, 0); g.add(prop);
+  return { obj: g, prop, L, h };
 }
 
 // ---------------------------------------------------------------- helpers
@@ -268,7 +286,7 @@ function buildIsland(i) {
   const pad = makePad(0x39ff8a, 2.5); pad.position.set(-7.2, 0.03, -1.6); g.add(pad);
   // shuttle pad
   const spad = makePad(0xffc24a, 2.3); spad.position.set(7, 0.03, -7); g.add(spad);
-  const shuttle = cloneModel('Spaceship', 2.2); shuttle.obj.position.set(7, 0.15, -7); shuttle.obj.rotation.y = -0.6; g.add(shuttle.obj);
+  const shuttle = makeAirship(1.6); shuttle.obj.position.set(7, 0.15, -7); shuttle.obj.rotation.y = -0.6; g.add(shuttle.obj);
   addProp('Pickup_Crate', 0.9, 9.6, -5.4, 0.3, g); addProp('Pickup_Crate', 0.9, 9.9, -6.5, 1.1, g);
   const isl = { i, cx, th, g, pad, spad, shuttle, crystals: [], padWorld: V(cx - 7.2, 0, -1.6), shuttleWorld: V(cx + 7, 0, -7), refWorld: V(cx - 7.2, 1.5, -6.4), spadMat: spad.userData.mat, padMat: pad.userData.mat };
   // crystals
@@ -365,7 +383,7 @@ function buildBridge(i) {
 const player = { pos: V(0, 0, 3), vel: V(), facing: 0, stack: 0, stun: 0, model: null, boost: 0, boostCd: 0 };
 let stackGroup, stackMeshes = [];
 function buildPlayer() {
-  const m = cloneModel('Astronaut', 3.0);
+  const m = cloneModel('Engineer', 3.0);
   player.model = m; player.anims = m.anims; scene.add(m.obj);
   if (m.mixer) { m.anims.Idle && m.anims.Idle.play(); player.cur = 'Idle'; }
   stackGroup = new THREE.Group(); m.obj.add(stackGroup);
@@ -410,7 +428,7 @@ function moveEntity(pos, dx, dz) {
 
 // ---------------------------------------------------------------- robots
 function spawnRobot(i) {
-  const isl = islands[i]; const m = cloneModel('Mech', 1.5);
+  const isl = islands[i]; const m = cloneModel('SkeletonGolem', 2.0);
   const r = { i, obj: m.obj, m, pos: V(isl.cx - 5 + rand(-1, 1), 0, -3 + rand(-1, 1)), state: 'seek', target: null, carry: 0, t: 0, cur: 'Idle', anims: m.anims, ph: rand(0, 6) };
   scene.add(r.obj); if (m.anims.Idle) m.anims.Idle.play(); robots.push(r);
   const b = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 6, 20), new THREE.MeshBasicMaterial({ color: 0x6dff9a })); b.rotation.x = Math.PI / 2; b.position.y = 0.05; r.obj.add(b);
@@ -432,7 +450,7 @@ function updateRobots(dt) {
     let moving = false;
     if (goal) { const dx = goal.x - r.pos.x, dz = goal.z - r.pos.z, d = Math.hypot(dx, dz) || 1; const st = Math.min(d, sp * dt); r.pos.x += dx / d * st; r.pos.z += dz / d * st; r.obj.rotation.y = Math.atan2(dx, dz); moving = true; }
     r.obj.position.copy(r.pos); r.obj.position.y = 0.05 + (moving ? Math.abs(Math.sin(r.ph += dt * 10)) * 0.04 : 0);
-    if (r.m.mixer) { playAnim(r, moving ? 'Walk' : 'Idle'); r.m.mixer.update(dt); }
+    if (r.m.mixer) { playAnim(r, moving ? 'Walk' : 'Idle'); r.m.mixer.update(dt); } else bobModel(r.m, G.time + r.ph, moving);
   }
 }
 const lastSfx = {};
@@ -548,15 +566,15 @@ function spawnMeteor(ci) {
 let launch = null;
 function startLaunch() {
   G.launching = true; sfx.launch();
-  const isl = islands[4]; const sh = cloneModel('Spaceship', 5.5); sh.obj.position.set(isl.cx + 8, 0.1, 0); sh.obj.rotation.y = Math.PI / 2; scene.add(sh.obj);
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.9, 4, 12), new THREE.MeshBasicMaterial({ color: 0xffb84a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })); flame.rotation.z = Math.PI / 2; flame.position.set(-3.6, 0, 0); sh.obj.add(flame);
+  const isl = islands[4]; const sh = makeAirship(4.0); sh.obj.position.set(isl.cx + 8, 0.1, 0); sh.obj.rotation.y = 0; scene.add(sh.obj);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.5, 2.2, 12), new THREE.MeshBasicMaterial({ color: 0xffb84a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })); flame.rotation.z = Math.PI / 2; flame.position.set(-sh.L * 0.7, sh.h * 0.35, 0); sh.obj.add(flame);
   launch = { sh, flame, t: 0 }; toast('출항 준비…', 3);
 }
 function updateLaunch(dt) {
   if (!launch) return; launch.t += dt; const t = launch.t;
   if (t < 3) { G.shake = 0.1 + t * 0.1; launch.flame.scale.setScalar(0.3 + t * 0.2); }
   else { const k = t - 3; launch.sh.obj.position.x += (k * 6 + 3) * dt; launch.sh.obj.position.y += (k * k * 3.2) * dt; launch.flame.scale.set(1.4, 1 + Math.sin(t * 40) * 0.2, 1); G.shake = 0.15; burst(launch.sh.obj.position.clone().add(V(-3, 0, 0)), 0xffb84a, 4, 2, 1, 1); }
-  launch.flame.material.opacity = 0.7 + 0.3 * Math.sin(t * 30);
+  launch.sh.prop.rotation.x += dt * 25; launch.flame.material.opacity = 0.7 + 0.3 * Math.sin(t * 30);
   G.camTarget = launch.sh.obj.position.clone();
   if (t > 8 && !S.done) { S.done = true; saveGame(); showWin(); }
 }
@@ -593,6 +611,7 @@ function update(dt) {
   if (speedNow > 0.4) { const ang = Math.atan2(player.vel.x, player.vel.z); let d = ang - player.facing; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; player.facing += d * Math.min(1, 14 * dt); }
   const mo = player.model; mo.obj.position.copy(player.pos); mo.obj.rotation.y = player.facing;
   if (mo.mixer) { playAnim(player, speedNow > 5.5 ? 'Run' : speedNow > 0.6 ? 'Walk' : 'Idle'); if (player.anims === undefined) player.anims = mo.anims; mo.mixer.update(dt * (speedNow > 0.6 ? clamp(speedNow / 4.5, 0.8, 1.6) : 1)); }
+  bobModel(mo, G.time, speedNow > 0.6);
   if (boosting && speedNow > 2) burst(player.pos.clone().setY(0.2), 0x7fe8ff, 1, 0.5, 0.5, 0.4);
   // island change
   const ci = islandAt(player.pos.x); if (Math.hypot(player.pos.x - islandCx(ci), player.pos.z) < R - 0.8) setIsland(ci);
@@ -669,7 +688,7 @@ async function init() {
   requestAnimationFrame(frame);
   // debug / test hooks
   initFx();
-window.__g = { renderer, camera, scene, S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
+window.__g = { spawnRobot, startLaunch, renderer, camera, scene, S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
   if (qs.get('auto') === '1') { startGame(); }
 }
 init();
