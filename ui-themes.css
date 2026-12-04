@@ -65,3 +65,12 @@ body.ui-a .btns button{color:#3b220d}
 
 /* boost on the right, above sound/pause */
 #boost{left:auto!important;right:calc(14px + var(--sr))!important;bottom:calc(72px + var(--sb))!important}
+
+/* v0.3.1: 9-slice buttons (no stretched/blurred bitmap), consistent title/pause/win buttons */
+body.ui-a .big,body.ui-c .big{background:none;border:10px solid transparent;border-image:url(assets/ui2/adv_button_brown.png) 8 fill/10px;image-rendering:pixelated;padding:6px 10px;width:100%;box-sizing:border-box;line-height:1.2;font-size:22px;color:#fff3d6;text-shadow:0 2px 0 #5a3412}
+body.ui-a .small,body.ui-c .small{background:none;border:8px solid transparent;border-image:url(assets/ui2/adv_button_brown.png) 8 fill/8px;image-rendering:pixelated;padding:2px 14px;font-family:Jua,sans-serif;font-size:15px;color:#fff3d6;margin:12px auto 0}
+body.ui-a .btns button,body.ui-c .btns button{background:none;border:8px solid transparent;border-image:url(assets/ui2/adv_button_brown.png) 8 fill/8px;image-rendering:pixelated;width:48px;height:44px;box-sizing:border-box;padding:0;color:#fff3d6;text-shadow:0 1px 0 #5a3412}
+.overlay .card button+button{margin-top:10px}
+#win .big+.small,#win .big+.big{margin-top:10px}
+body.ui-a .big,body.ui-c .big,body.ui-a .small,body.ui-c .small,body.ui-a .btns button,body.ui-c .btns button{color:#3b220d!important;text-shadow:none!important}
+body .card .credits{color:#fff3d6!important;opacity:.85}
