@@ -1,5 +1,5 @@
 node_modules
-*.png
+/*.png
 dl
 cs.mjs
 t1.mjs
