@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.2.5';
+export const VERSION = 'v0.2.6';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -51,6 +51,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
+{ const u = qs.get('ui'); if (u) document.body.classList.add('ui-' + u); }
 const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 220);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));

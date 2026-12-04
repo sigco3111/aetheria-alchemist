@@ -1,0 +1,59 @@
+@font-face{font-family:Jua;src:url(assets/fonts/Jua-Regular.ttf);font-display:swap}
+@font-face{font-family:BHS;src:url(assets/fonts/BlackHanSans-Regular.ttf);font-display:swap}
+/* shared reset for themed UI */
+body[class*=ui-] .panel,body[class*=ui-] .card{border-style:solid;border-color:transparent;box-shadow:none;filter:drop-shadow(0 3px 5px #0009);backdrop-filter:none}
+body[class*=ui-] .lab{background:none;border:0;padding:0}
+body[class*=ui-] .btns button{border:0;background:center/100% 100% no-repeat}
+/* A: 나무 RPG 패널 (Kenney UI Pack Adventure, CC0 + Jua OFL) */
+body.ui-a{font-family:Jua,sans-serif}
+body.ui-a .panel,body.ui-a .card{border-width:14px;border-image:url(assets/ui2/adv_panel_brown_dark_corners_a.png) 22 fill/14px;background:none;padding:2px 8px}
+body.ui-a .panel .k{color:#ffe9b0;font-size:13px;font-weight:400;letter-spacing:0}
+body.ui-a .panel .v{color:#ffd24a;font-family:Jua;font-size:26px;text-shadow:0 2px 0 #5a3412}
+body.ui-a .panel .sub,body.ui-a .panel .cbody{color:#fff3d6;font-weight:400}
+body.ui-a .tc .k{color:#fff3d6;font-size:16px;text-shadow:0 2px 0 #5a3412}
+body.ui-a .bar{background:#3b220d;border:2px solid #2a1808;border-radius:8px;height:14px}
+body.ui-a .bar i{background:linear-gradient(#ffe27a,#f0a020)}
+body.ui-a #cbar{background:linear-gradient(#b6ff7a,#3aae2a)}
+body.ui-a .lab{color:#fff3d6;text-shadow:0 2px 0 #3b220d,0 0 4px #000;font-weight:400}
+body.ui-a .lab b{font-family:Jua;color:#ffd24a;text-shadow:0 2px 0 #3b220d}
+body.ui-a .btns button{background-image:url(assets/ui2/adv_button_brown.png);color:#fff3d6;width:52px;height:44px}
+body.ui-a .big{border:0;border-radius:0;background:url(assets/ui2/adv_button_brown.png) center/100% 100% no-repeat;color:#5a3412;font-family:Jua;font-size:22px;padding:16px}
+body.ui-a .card h1,body.ui-a .card p,body.ui-a .card ul{color:#fff3d6;font-weight:400}
+body.ui-a .card .eng{color:#ffd24a}
+/* B: 금빛 장식 테두리 (Kenney Fantasy UI Borders tinted gold, + Black Han Sans OFL) */
+body.ui-b .panel,body.ui-b .card{border-width:16px;border-image:url(assets/ui2/gold006.png) 16 fill/16px;background:none;padding:0 6px;position:fixed}
+body.ui-b .card{position:relative}
+body.ui-b .panel::before,body.ui-b .card::before{content:'';position:absolute;inset:-10px;z-index:-1;background:linear-gradient(#1a1440ee,#0d0a26ee);border-radius:6px}
+body.ui-b .panel .k{color:#e8c25a;font-size:12px;font-weight:700;letter-spacing:.06em}
+body.ui-b .panel .v{color:#fff;font-family:BHS;font-size:24px}
+body.ui-b .panel .sub,body.ui-b .panel .cbody{color:#e9e4ff;font-weight:500}
+body.ui-b .tc .k{font-family:BHS;font-size:15px;color:#fff;font-weight:400}
+body.ui-b .bar{background:#0a0820;border:1px solid #e8c25a;border-radius:2px;height:9px}
+body.ui-b .bar i{background:linear-gradient(#ffe9a0,#d99a1c)}
+body.ui-b #cbar{background:linear-gradient(#cfa8ff,#7a46e0)}
+body.ui-b .lab{font-family:BHS;font-weight:400;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000}
+body.ui-b .lab b{font-family:BHS;color:#ffe08a}
+body.ui-b .btns button{border:1px solid #e8c25a;background:#14103aee;border-radius:4px;color:#e8c25a}
+body.ui-b .big{border:1px solid #ffe9a0;border-radius:4px;background:linear-gradient(#e8b230,#a8700c);color:#1a1440;font-family:BHS;font-size:20px;font-weight:400}
+body.ui-b .card h1{font-family:BHS;font-weight:400;color:#fff}
+body.ui-b .card p,body.ui-b .card ul{color:#e9e4ff}
+body.ui-b .card .eng{color:#e8c25a}
+/* C: 양피지 + 잉크 (Kenney Adventure parchment, 어두운 글씨) */
+body.ui-c{font-family:Jua,sans-serif}
+body.ui-c .panel,body.ui-c .card{border-width:14px;border-image:url(assets/ui2/adv_panel_brown_corners_a.png) 22 fill/14px;background:none;padding:2px 8px}
+body.ui-c .panel .k{color:#5a3412;font-size:13px;font-weight:400;letter-spacing:0}
+body.ui-c .panel .v{color:#8a1f12;font-family:Jua;font-size:26px}
+body.ui-c .panel .sub,body.ui-c .panel .cbody{color:#3b220d;font-weight:400}
+body.ui-c .tc .k{color:#3b220d;font-size:16px}
+body.ui-c .bar{background:#d8c08a;border:2px solid #7a4a1a;border-radius:8px;height:14px}
+body.ui-c .bar i{background:linear-gradient(#58c4ff,#1f7ad0)}
+body.ui-c #cbar{background:linear-gradient(#9bff9b,#2a9a4a)}
+body.ui-c .lab{color:#fff;font-weight:400;text-shadow:0 2px 0 #2a1808,0 0 5px #000}
+body.ui-c .lab b{font-family:Jua;color:#ffe27a}
+body.ui-c .btns button{background-image:url(assets/ui2/adv_button_brown.png);color:#3b220d;width:52px;height:44px}
+body.ui-c .big{border:0;border-radius:0;background:url(assets/ui2/adv_button_brown.png) center/100% 100% no-repeat;color:#3b220d;font-family:Jua;font-size:22px;padding:16px}
+body.ui-c .card h1,body.ui-c .card p,body.ui-c .card ul{color:#3b220d;font-weight:400}
+body.ui-c .card .eng{color:#8a1f12}
+body.ui-c .card .credits{color:#6b4a20}
+body.ui-a .btns button,body.ui-c .btns button{color:#3b220d;font-size:20px;filter:none}
+body.ui-a .btns button{color:#3b220d}

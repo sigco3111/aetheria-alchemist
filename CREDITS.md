@@ -7,3 +7,7 @@
 - three.js: MIT
 - Effekseer for WebGL runtime 1.80.8: MIT (fx/LICENSE). Sample effects by NextSoft and AndrewFM from the Effekseer sample set: CC0 (fx/SAMPLES-LICENCE-readme.txt). Optional, enabled with ?fx=1.
 - Animated magic circles: SDF sigil shader adapted from Ultra Elements by Humpalumps (MIT), via sigco3111/swallow-the-world (MIT). See src/sigil.js.
+
+## UI themes (opt-in with ?ui=a|b|c)
+- Kenney UI Pack - Adventure and Fantasy UI Borders: CC0, https://kenney.nl
+- Jua (Sun Young Kim) and Black Han Sans (Zess Type): SIL OFL 1.1, via Google Fonts
