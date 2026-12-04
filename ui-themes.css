@@ -96,3 +96,9 @@ body .card .credits{color:#fff3d6!important;opacity:.85}
 #tree .card h1{font-size:24px;margin:2px 0}#tree .card p{margin:2px 0}
 #treeclose{position:sticky;bottom:0}
 #treelist{gap:5px;margin:6px 0 8px}
+
+/* v0.4.1 voyage badge + summary */
+#vbadge{pointer-events:auto;border:8px solid transparent;border-image:url(assets/ui2/adv_button_brown.png) 8 fill/8px;image-rendering:pixelated;background:none;color:#3b220d;font-family:Jua,sans-serif;font-size:14px;padding:0 8px;line-height:1.2}
+#vbadge.hidden{display:none}
+#vsum .vreset{font-size:12px;opacity:.9}
+#vsum p{line-height:1.6}

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#05070f">
 <title>에테리아 연금술사 | Aetheria Alchemist</title>
-<link rel="stylesheet" href="style.css?v=0.4.0"><link rel="stylesheet" href="ui-themes.css?v=0.4.0">
+<link rel="stylesheet" href="style.css?v=0.4.1"><link rel="stylesheet" href="ui-themes.css?v=0.4.1">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -15,6 +15,7 @@
   <div id="hud-tl">
   <div class="panel tl" id="p-money"><div class="k">골드</div><div class="v" id="money">0</div></div>
   <div class="panel tl2" id="p-pack"><div class="k">배낭 <span id="packtxt">0/10</span></div><div class="bar"><i id="packbar"></i></div></div>
+    <button id="vbadge" class="hidden" aria-label="항로 정보"></button>
   </div>
   <div class="panel tc" id="p-island"><div class="k" id="islname">초원 하늘섬</div><div class="sub" id="islsub"></div></div>
   <div class="panel tr" id="p-contract"><div class="k">비행선 주문</div><div class="cbody" id="cbody">대기 중…</div><div class="bar"><i id="cbar"></i></div></div>
@@ -42,10 +43,11 @@
 <div id="pause" class="overlay hidden"><div class="card"><h1>일시정지</h1><button id="resume" class="big">계속하기</button></div></div>
 <div id="win" class="overlay hidden"><div class="card"><div class="eng">VOYAGE COMPLETE</div><h1>출항 성공!</h1><p id="wintxt"></p><button id="voyage" class="big">재출항 (별조각 보너스)</button><button id="share" class="small">기록 카드 공유</button><button id="again" class="small">처음부터 새 게임</button><button id="keep" class="small">계속 둘러보기</button></div></div>
 <div id="tree" class="overlay hidden"><div class="card"><div class="eng">ALCHEMY NOTES</div><h1>연금술 노트</h1><p>보유 골드 <b id="treegold">0</b></p><div id="treelist"></div><button id="treeclose" class="big">닫기</button></div></div>
+<div id="vsum" class="overlay hidden"><div class="card"><div class="eng">NEW VOYAGE</div><h1>재출항</h1><p id="vsumtxt"></p><button id="vgo" class="big">출발</button><button id="vcancel" class="small">취소</button></div></div>
 <div id="dlg" class="hidden"><div class="dbox"><div class="dname">연금술사 에테르</div><div id="dlgtext"></div><button id="dlgnext" class="small">다음</button></div></div>
 <div id="cardwrap" class="overlay hidden"><div class="card"><img id="cardimg" alt="기록 카드" style="width:100%;border-radius:8px"><p style="font-size:12px">이미지를 길게 눌러 저장하거나 아래 버튼을 쓰세요.</p><button id="cardsave" class="small">이미지 저장</button><button id="cardclose" class="small">닫기</button></div></div>
 <div id="loading" class="overlay"><div class="card"><div class="eng">LOADING</div><div class="bar"><i id="loadbar"></i></div></div></div>
 <script src="fx/effekseer.min.js"></script>
-<script src="game.js?v=0.4.0"></script>
+<script src="game.js?v=0.4.1"></script>
 </body>
 </html>

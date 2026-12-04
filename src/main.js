@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.4.0';
+export const VERSION = 'v0.4.1';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -100,7 +100,7 @@ async function loadAll() {
   let done = 0; const total = MODEL_LIST.length + SKIES.length + 3;
   const tick = () => { done++; $('loadbar').style.width = (done / total * 100) + '%'; };
   await Promise.all([
-    ...MODEL_LIST.map((n) => new Promise((res) => loader.load(`assets/models/${n}${n.includes('/') ? '.gltf' : '.glb'}?v=0.4.0`, (g) => { models[n] = g; tick(); res(); }, undefined, () => { tick(); res(); }))),
+    ...MODEL_LIST.map((n) => new Promise((res) => loader.load(`assets/models/${n}${n.includes('/') ? '.gltf' : '.glb'}?v=0.4.1`, (g) => { models[n] = g; tick(); res(); }, undefined, () => { tick(); res(); }))),
     ...ANIM_FILES.map((n) => new Promise((res) => loader.load(`assets/anim/${n}.glb?v=0.3.1`, (g) => { for (const c of g.animations) animClips[c.name] = c; res(); }, undefined, () => res()))),
     ...SKIES.map((n) => new Promise((res) => new THREE.TextureLoader().load(`assets/sky/${n}.jpg`, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; skyTex[n] = t; tick(); res(); }, undefined, () => { tick(); res(); }))),
   ]);
@@ -457,6 +457,7 @@ function spawnRobot(i) {
 }
 function updateRobots(dt) {
   for (const r of robots) {
+    if (r.ride) { r.obj.position.copy(r.ridePos); if (r.m.mixer) { playAnim(r, 'Idle'); r.m.mixer.update(dt); } continue; }
     const isl = islands[r.i]; const sp = 3.4 * (ISLANDS[r.i].robotBonus || 1) * (1 + 0.04 * S.speedLv) * (1 + 0.15 * T('golem'));
     let goal = null;
     const rc = Math.min(6, 4 + S.capLv);
@@ -589,12 +590,14 @@ function startLaunch() {
   G.launching = true; sfx.launch(); fxPlay('power', islands[4].cx + 8, 0, 0, 2.5);
   const isl = islands[4]; const sh = makeAirship(4.0); sh.obj.position.set(isl.cx + 8, 0.1, 0); sh.obj.rotation.y = 0; scene.add(sh.obj);
   const flame = new THREE.Mesh(new THREE.ConeGeometry(0.5, 2.2, 12), new THREE.MeshBasicMaterial({ color: 0xffb84a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })); flame.rotation.z = Math.PI / 2; flame.position.set(-sh.L * 0.5, sh.h * 0.35, 0); sh.obj.add(flame);
-  launch = { sh, flame, t: 0 }; toast('출항 준비…', 3);
+  launch = { sh, flame, t: 0, riders: [] };
+  { const deck = (k) => [V(0, 1.4, 0), V(-1.0, 1.4, 0.7), V(-1.0, 1.4, -0.7), V(0.9, 1.4, 0.8), V(0.9, 1.4, -0.8)][k]; let k = 1; launch.riders.push({ pos: player.pos, obj: null, off: deck(0), from: player.pos.clone(), pl: true }); for (const r of robots) if (r.i === 4 && k < 5) { r.ride = true; launch.riders.push({ pos: r.ridePos = r.pos.clone(), obj: r, off: deck(k++), from: r.pos.clone() }); } } toast('출항 준비…', 3);
 }
 function updateLaunch(dt) {
   if (!launch) return; launch.t += dt; const t = launch.t;
   if (t < 3) { G.shake = 0.1 + t * 0.1; launch.flame.scale.setScalar(0.3 + t * 0.2); }
   else { const k = t - 3; launch.sh.obj.position.x += (k * 6 + 3) * dt; launch.sh.obj.position.y += (k * k * 3.2) * dt; launch.flame.scale.set(1.4, 1 + Math.sin(t * 40) * 0.2, 1); G.shake = 0.15; burst(launch.sh.obj.position.clone().add(V(-3, 0, 0)), 0xffb84a, 4, 2, 1, 1); }
+  { const sp = launch.sh.obj.position, a = Math.min(1, t / 1.6), e = a * a * (3 - 2 * a); for (const rd of launch.riders) { const tx = sp.x + rd.off.x, ty = sp.y + rd.off.y, tz = sp.z + rd.off.z; rd.pos.set(rd.from.x + (tx - rd.from.x) * e, rd.from.y + (ty - rd.from.y) * e + Math.sin(a * Math.PI) * 0.8, rd.from.z + (tz - rd.from.z) * e); if (rd.pl) { player.facing = Math.PI / 2; player.vel.set(0, 0, 0); } else { rd.obj.obj.rotation.y = Math.PI / 2; } } }
   launch.sh.prop.rotation.x += dt * 25; launch.flame.material.opacity = 0.7 + 0.3 * Math.sin(t * 30);
   G.camTarget = launch.sh.obj.position.clone();
   if (t > 8 && !S.done) { S.done = true; saveGame(); showWin(); }
@@ -683,14 +686,16 @@ $('b-sound').textContent = muted ? '🔇' : '🔊';
 $('play').onclick = () => { unlockAudio(); startGame(); };
 $('reset').onclick = () => { localStorage.removeItem(SAVE_KEY); location.reload(); };
 $('again').onclick = () => { localStorage.removeItem(SAVE_KEY); location.reload(); };
-$('keep').onclick = () => { $('win').classList.add('hidden'); G.paused = false; };
+$('keep').onclick = () => { $('win').classList.add('hidden'); if (launch) { scene.remove(launch.sh.obj); launch = null; } for (const r of robots) { if (r.ride) { r.ride = false; r.pos.set(islandCx(4) - 5 + rand(-1, 1), 0, -3 + rand(-1, 1)); r.state = 'seek'; } } player.pos.set(islandCx(4) + 1.5, 0, 3); G.launching = false; G.camTarget = null; G.paused = false; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.started && !G.paused && !G.launching) togglePause(); });
 
 function startGame() {
   $('title').classList.add('hidden'); $('hud').classList.remove('hidden'); if (isTouch) $('boost').classList.remove('hidden');
   G.started = true; G.paused = false;
   if (S.done) { G.launching = false; }
+  updateBadge();
   if (!S.story || !S.story.intro) setTimeout(() => storyOnce('intro'), 1400);
+  else if (META.voyages > 0 && !S.story.voyage) setTimeout(() => { S.story.voyage = true; saveGame(); showDialog([`항로 ${META.voyages + 1}이다. 바람이 더 거세졌어, 비용도 올랐고.`, `대신 별조각 ${META.shards}개가 도와줄 거야. 판매 골드 +${META.shards * 10}%!`], () => toast(`항로 ${META.voyages + 1} 시작 · 판매 골드 +${META.shards * 10}%`, 4)); }, 1400);
 }
 
 // ---------------------------------------------------------------- upgrade tree (연금술 노트)
@@ -732,7 +737,12 @@ let npc = null;
 function buildNpc() { const m = cloneModel('Mage', 2.9); m.obj.position.set(-4.4, 0, 3.4); m.obj.rotation.y = Math.PI / 2.3; scene.add(m.obj); npc = m; if (m.mixer && m.anims.Idle) m.anims.Idle.play(); }
 
 // ---------------------------------------------------------------- prestige + share card
-$('voyage').onclick = () => { const sh = shardsFor(); META.voyages++; META.shards += sh; saveMeta(); S = fresh(); S.story = { intro: true }; saveGame(); location.reload(); };
+function bonusText(v, sh) { const nsh = META.shards + sh, nv = META.voyages + 1; return `판매 골드 +${nsh * 10}% · 다리/로켓/노트 비용 x${(1 + 0.25 * nv).toFixed(2)}`; }
+$('voyage').onclick = () => { const sh = shardsFor(); $('vsumtxt').innerHTML = `<b>항로 ${META.voyages + 2} 출발!</b><br>별조각 +${sh} (누적 ${META.shards + sh})<br>${bonusText(0, sh)}<br><br><span class="vreset">초기화: 골드, 다리, 골렘, 배낭/부츠, 연금술 노트<br>유지: 별조각, 항로 기록</span>`; $('win').classList.add('hidden'); $('vsum').classList.remove('hidden'); };
+$('vcancel').onclick = () => { $('vsum').classList.add('hidden'); $('win').classList.remove('hidden'); };
+$('vgo').onclick = () => { const sh = shardsFor(); META.voyages++; META.shards += sh; saveMeta(); S = fresh(); S.story = { intro: true }; saveGame(); location.reload(); };
+function updateBadge() { const b = $('vbadge'); if (META.voyages > 0 || META.shards > 0) { b.classList.remove('hidden'); b.textContent = `항로 ${META.voyages + 1} ★${META.shards}`; } }
+$('vbadge').onclick = () => toast(`항로 ${META.voyages + 1} · 별조각 ${META.shards} · 판매 골드 +${META.shards * 10}% · 비용 x${(1 + 0.25 * META.voyages).toFixed(2)}`, 4);
 function metaLine() { return META.voyages || META.shards ? `항로 ${META.voyages + 1} · 별조각 ${META.shards} (골드 +${META.shards * 10}%)` : ''; }
 function makeCard() {
   const W = 900, H = 1200, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
