@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.3.1';
+export const VERSION = 'v0.3.2';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -86,14 +86,14 @@ const loader = new GLTFLoader();
 const models = {};
 const ANIM_FILES = ['Rig_Medium_General', 'Rig_Medium_MovementBasic'];
 const animClips = {};
-const MODEL_LIST = ['Engineer', 'SkeletonGolem', 'ShipLarge', 'Astronaut', 'Mech', 'RobotExpressive', 'Base_Large', 'Geodesic_Dome', 'Building_L', 'House_Pod', 'Solar_Panel', 'Roof_Antenna', 'Rock_Large', 'Rock', 'Spaceship', 'Plant', 'Tree_Spikes', 'Tree_Light', 'Tree_Lava', 'Rover', 'Pickup_Crate', 'Planet', 'Solar_Panel_Ground', 'Round_Rover'];
+const MODEL_LIST = ['witch/Potionstation_decorated', 'witch/Cauldron', 'hex/building_shrine_blue', 'Engineer', 'SkeletonGolem', 'ShipLarge', 'Astronaut', 'Mech', 'RobotExpressive', 'Base_Large', 'Geodesic_Dome', 'Building_L', 'House_Pod', 'Solar_Panel', 'Roof_Antenna', 'Rock_Large', 'Rock', 'Spaceship', 'Plant', 'Tree_Spikes', 'Tree_Light', 'Tree_Lava', 'Rover', 'Pickup_Crate', 'Planet', 'Solar_Panel_Ground', 'Round_Rover'];
 const SKIES = ['dark', 'day', 'galaxy', 'nebula', 'band'];
 const skyTex = {};
 async function loadAll() {
   let done = 0; const total = MODEL_LIST.length + SKIES.length + 3;
   const tick = () => { done++; $('loadbar').style.width = (done / total * 100) + '%'; };
   await Promise.all([
-    ...MODEL_LIST.map((n) => new Promise((res) => loader.load(`assets/models/${n}.glb?v=0.3.1`, (g) => { models[n] = g; tick(); res(); }, undefined, () => { tick(); res(); }))),
+    ...MODEL_LIST.map((n) => new Promise((res) => loader.load(`assets/models/${n}${n.includes('/') ? '.gltf' : '.glb'}?v=0.3.2`, (g) => { models[n] = g; tick(); res(); }, undefined, () => { tick(); res(); }))),
     ...ANIM_FILES.map((n) => new Promise((res) => loader.load(`assets/anim/${n}.glb?v=0.3.1`, (g) => { for (const c of g.animations) animClips[c.name] = c; res(); }, undefined, () => res()))),
     ...SKIES.map((n) => new Promise((res) => new THREE.TextureLoader().load(`assets/sky/${n}.jpg`, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; skyTex[n] = t; tick(); res(); }, undefined, () => { tick(); res(); }))),
   ]);
@@ -248,7 +248,7 @@ function addProp(name, h, x, z, ry, parent, opts) {
 }
 
 function makeCrystal(color) {
-  const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.5, roughness: 0.18, metalness: 0.15, flatShading: true, normalMap: crystalNorm, normalScale: new THREE.Vector2(0.6, 0.6) });
+  const mat = new THREE.MeshPhysicalMaterial({ color, emissive: color, emissiveIntensity: 1.1, roughness: 0.12, metalness: 0.1, iridescence: 0.55, iridescenceIOR: 1.5, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.93, flatShading: true, normalMap: crystalNorm, normalScale: new THREE.Vector2(0.6, 0.6) });
   const g = new THREE.Group();
   const geo = new THREE.OctahedronGeometry(0.5, 0);
   const defs = [[0, 0, 0, 1.0, 2.4, 1.0, 0], [0.45, 0, 0.15, 0.6, 1.5, 0.6, 0.35], [-0.4, 0, 0.2, 0.55, 1.2, 0.55, -0.4], [0.1, 0, -0.45, 0.5, 1.0, 0.5, 0.2]];
@@ -284,15 +284,16 @@ function buildIsland(i) {
   const deco = i === 2 ? 'Tree_Lava' : i === 3 ? 'Tree_Spikes' : i === 1 ? 'Tree_Light' : 'Plant';
   for (let k = 0; k < (i === 0 ? 4 : 8); k++) { const a = rand(0, 6.28), d = rand(8.5, R - 2); if (Math.abs(a) < 0.35 || Math.abs(Math.abs(a) - Math.PI) < 0.35) continue; addProp(deco, rand(0.9, 1.7), Math.cos(a) * d, Math.sin(a) * d, rand(0, 6), g, { noShadow: false }); }
   // refinery + sell pad
-  const ref = addProp(i % 2 ? 'Geodesic_Dome' : 'Building_L', 3.6, -7.2, -6.4, 0.5, g);
-  addProp('Solar_Panel_Ground', 1.4, -3.2, -8.6, 0.2, g);
-  addProp('Roof_Antenna', 2.2, -9.8, -3.6, 0, g);
+  const ref = addProp('witch/Potionstation_decorated', 3.6, -7.2, -6.4, 0.5, g);
+  addProp('hex/building_shrine_blue', 2.8, -3.2, -8.4, 0.2, g);
+  addProp('witch/Cauldron', 1.5, -10.0, -3.4, 0.4, g);
+  { const gl = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), new THREE.MeshBasicMaterial({ color: th.crystal })); gl.rotation.x = -Math.PI / 2; gl.position.set(-10.0, 1.05, -3.4); g.add(gl); }
   const pad = makePad(0x39ff8a, 2.5); pad.position.set(-7.2, 0.03, -1.6); g.add(pad);
   // shuttle pad
   const spad = makePad(0xffc24a, 2.3); spad.position.set(7, 0.03, -7); g.add(spad);
   const shuttle = makeAirship(1.6); shuttle.obj.position.set(7, 0.15, -7); shuttle.obj.rotation.y = -0.6; g.add(shuttle.obj);
   addProp('Pickup_Crate', 0.9, 9.6, -5.4, 0.3, g); addProp('Pickup_Crate', 0.9, 9.9, -6.5, 1.1, g);
-  const isl = { i, cx, th, g, pad, spad, shuttle, crystals: [], padWorld: V(cx - 7.2, 0, -1.6), shuttleWorld: V(cx + 7, 0, -7), refWorld: V(cx - 7.2, 1.5, -6.4), spadMat: spad.userData.mat, padMat: pad.userData.mat };
+  const isl = { i, cx, th, g, pad, spad, shuttle, crystals: [], padWorld: V(cx - 7.2, 0, -1.6), shuttleWorld: V(cx + 7, 0, -7), refWorld: V(cx - 7.2, 1.5, -6.4), cauldronWorld: V(cx - 10.0, 1.2, -3.4), spadMat: spad.userData.mat, padMat: pad.userData.mat };
   // crystals
   const reserved = [[-7.2, -1.6, 4], [7, -7, 4], [3.8, 5.0, 2.6], [-1.2, 7.0, 2.6], [10.5, 0, 3.2], [8, 0, 4], [-7.2, -6.4, 5]];
   for (let k = 0; k < CRYSTALS_PER_ISLAND; k++) {
@@ -473,7 +474,7 @@ function sfxThrottle(n, ms = 120) { const t = performance.now(); if (!lastSfx[n]
 const fx = { ok: false, ctx: null, eff: {}, h: [] };
 async function initFx() {
   try {
-    const rt = window.effekseer; if (!rt || qs.get('fx') !== '1') return; const gl = renderer.getContext();
+    const rt = window.effekseer; if (!rt || qs.get('fx') === '0') return; const gl = renderer.getContext();
     await new Promise((res, rej) => rt.initRuntime('fx/effekseer.wasm', res, rej));
     fx.ctx = rt.createContext(); fx.ctx.init(gl, { instanceMaxCount: 4000, squareMaxCount: 12000 });
     const load = (id, url, sc) => new Promise((res) => { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); const e = fx.ctx.loadEffect(url, sc, () => { fx.eff[id] = e; res(); }, () => res()); });
@@ -482,7 +483,7 @@ async function initFx() {
   } catch (e) { console.warn('fx off', e && e.message); }
 }
 function fxPlay(id, x, y, z, sc = 1) { if (!fx.ok || !fx.eff[id]) return; const h = fx.ctx.play(fx.eff[id], x, y, z); if (sc !== 1) h.setScale(sc, sc, sc); }
-function fxDraw(dt) { if (!fx.ok) return; fx.ctx.update(Math.min(dt, 0.05) * 60); camera.updateMatrixWorld(); fx.ctx.setProjectionMatrix(camera.projectionMatrix.elements); fx.ctx.setCameraMatrix(camera.matrixWorldInverse.elements); renderer.getContext().useProgram(null); fx.ctx.draw(); renderer.resetState(); }
+function fxDraw(dt) { if (!fx.ok) return; fx.fa = (fx.fa || 0) + dt; fx.fn = (fx.fn || 0) + 1; if (fx.fa > 4) { if (fx.fn / fx.fa < 22 && G.started && !G.paused) { fx.low = (fx.low || 0) + 1; if (fx.low >= 2) { fx.ok = false; console.warn('fx auto-off (low fps)'); return; } } else fx.low = 0; fx.fa = 0; fx.fn = 0; } fx.ctx.update(Math.min(dt, 0.05) * 60); camera.updateMatrixWorld(); fx.ctx.setProjectionMatrix(camera.projectionMatrix.elements); fx.ctx.setCameraMatrix(camera.matrixWorldInverse.elements); renderer.getContext().useProgram(null); fx.ctx.draw(); renderer.resetState(); }
 function mineCrystal(c, byPlayer) {
   fxPlay('hit', c.wx, 0.8, c.wz);
   c.alive = false; c.t = RESPAWN; c.obj.visible = false; const isl = islands[islandAt(c.wx)];
@@ -578,9 +579,9 @@ function spawnMeteor(ci) {
 // ---------------------------------------------------------------- rocket launch
 let launch = null;
 function startLaunch() {
-  G.launching = true; sfx.launch();
+  G.launching = true; sfx.launch(); fxPlay('power', islands[4].cx + 8, 0, 0, 2.5);
   const isl = islands[4]; const sh = makeAirship(4.0); sh.obj.position.set(isl.cx + 8, 0.1, 0); sh.obj.rotation.y = 0; scene.add(sh.obj);
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.5, 2.2, 12), new THREE.MeshBasicMaterial({ color: 0xffb84a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })); flame.rotation.z = Math.PI / 2; flame.position.set(-sh.L * 0.7, sh.h * 0.35, 0); sh.obj.add(flame);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.5, 2.2, 12), new THREE.MeshBasicMaterial({ color: 0xffb84a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })); flame.rotation.z = Math.PI / 2; flame.position.set(-sh.L * 0.5, sh.h * 0.35, 0); sh.obj.add(flame);
   launch = { sh, flame, t: 0 }; toast('출항 준비…', 3);
 }
 function updateLaunch(dt) {
@@ -632,7 +633,8 @@ function update(dt) {
   if (!G.launching) for (const isl of islands) { if (Math.abs(isl.cx - player.pos.x) > R + 4) continue; for (const c of isl.crystals) { if (!c.alive) { c.t -= dt; if (c.t <= 0 && !c.claimed) { c.alive = true; c.obj.visible = true; c.s = 0.01; c.obj.scale.setScalar(0.01); } continue; } if (c.s < 1) { c.s = Math.min(1, c.s + dt * 3); c.obj.scale.setScalar(c.s); } if (player.stack < cap() && Math.hypot(c.wx - player.pos.x, c.wz - player.pos.z) < 1.25) mineCrystal(c, true); } }
   // crystal alive state for far islands (respawn timers)
   for (const isl of islands) { if (Math.abs(isl.cx - player.pos.x) <= R + 4) continue; for (const c of isl.crystals) { if (!c.alive) { c.t -= dt; if (c.t <= 0 && !c.claimed) { c.alive = true; c.obj.visible = true; c.obj.scale.setScalar(1); c.s = 1; } } } }
-  for (const isl of islands) for (const c of isl.crystals) if (c.alive) c.obj.rotation.y += dt * 0.4;
+  for (const isl of islands) for (const c of isl.crystals) if (c.alive) { c.obj.rotation.y += dt * 0.4; c.obj.position.y = 0.06 + Math.sin(G.time * 1.8 + c.x * 1.7 + c.z) * 0.07; }
+  { const ci = islands[islandAt(player.pos.x)]; G.cauT = (G.cauT || 0) - dt; if (ci && G.cauT <= 0) { G.cauT = 0.5; burst(ci.cauldronWorld.clone().add(V(rand(-0.2, 0.2), 0, rand(-0.2, 0.2))), ci.th.crystal, 2, 0.8, 2.2, 1.1); } }
   updateSigils(G.time); { const cur = islandAt(player.pos.x); for (const it of islands) { const v = qs.get('sig') !== '0' && Math.abs(it.i - cur) <= 1; it.pad.visible = v; it.spad.visible = v; it.g.visible = Math.abs(it.i - cur) <= 1; } for (const rg of rings) rg.pad.visible = qs.get('sig') !== '0' && Math.abs(rg.i - cur) <= 1; } updatePads(dt); updateRings(dt); updateRobots(dt); updateContract(dt); updateMeteors(dt); updateLaunch(dt);
   for (let i = 0; i < 4; i++) { const b = bridgesObj[i]; if (b && b.userData.grow < 1) { b.userData.grow = Math.min(1, b.userData.grow + dt * 0.7); b.scale.x = Math.max(0.001, b.userData.grow); } }
   updateFlyers(dt); updateParticles(dt);

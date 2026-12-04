@@ -16,3 +16,6 @@
 - Engineer, Skeleton Golem: KayKit Adventurers / Skeletons by Kay Lousberg, CC0, www.kaylousberg.com
 - Pirate ship (large): Kenney Pirate Kit, CC0, https://kenney.nl (balloon and propeller added in code)
 - Character animations (Idle, Walk, Run): KayKit Character Animations (Rig_Medium) by Kay Lousberg, CC0
+- Alchemy workshop (Potionstation_decorated), Cauldron: KayKit Mystery Monthly - Witch, CC0, Kay Lousberg
+- Mana shrine: KayKit Medieval Hexagon, CC0, Kay Lousberg
+- Effects: Effekseer sample effects (see fx/SAMPLES-LICENCE-readme.txt)
