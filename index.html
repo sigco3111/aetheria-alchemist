@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#05070f">
 <title>에테리아 연금술사 | Aetheria Alchemist</title>
-<link rel="stylesheet" href="style.css?v=0.2.9"><link rel="stylesheet" href="ui-themes.css?v=0.2.9">
+<link rel="stylesheet" href="style.css?v=0.3.0"><link rel="stylesheet" href="ui-themes.css?v=0.3.0">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -18,7 +18,7 @@
   </div>
   <div class="panel tc" id="p-island"><div class="k" id="islname">초원 하늘섬</div><div class="sub" id="islsub"></div></div>
   <div class="panel tr" id="p-contract"><div class="k">비행선 주문</div><div class="cbody" id="cbody">대기 중…</div><div class="bar"><i id="cbar"></i></div></div>
-  <div class="btns"><button id="b-sound" aria-label="소리">🔊</button><button id="b-pause" aria-label="일시정지">⏸</button></div>
+  <div class="btns"><button id="b-ctrl" aria-label="조작 방식">🕹</button><button id="b-sound" aria-label="소리">🔊</button><button id="b-pause" aria-label="일시정지">⏸</button></div>
   <div id="toast"></div>
   <div id="stick"><div id="knob"></div></div>
   <button id="boost" class="hidden">부스트</button>
@@ -29,7 +29,7 @@
     <h1>에테리아 연금술사</h1>
     <p>수정을 캐고, 정제소에 팔고, 링 위에 서서 골드을 내 다리를 놓으세요.<br>골렘을 고용해 자동화하고, 마지막 하늘섬에서 비행선을 발사하면 클리어!</p>
     <ul>
-      <li>이동: WASD / 방향키 / 화면 드래그</li>
+      <li>이동: WASD / 방향키 / 화면 드래그 (우측 아래 🕹/👆 버튼으로 터치 지점 이동 방식 전환)</li>
       <li>수정 위를 걸으면 자동 채굴</li>
       <li>빛나는 링 위에 서면 결제</li>
       <li>부스트: Shift (모바일은 버튼)</li>
@@ -43,6 +43,6 @@
 <div id="win" class="overlay hidden"><div class="card"><div class="eng">VOYAGE COMPLETE</div><h1>출항 성공!</h1><p id="wintxt"></p><button id="again" class="big">새 게임</button><button id="keep" class="small">계속 둘러보기</button></div></div>
 <div id="loading" class="overlay"><div class="card"><div class="eng">LOADING</div><div class="bar"><i id="loadbar"></i></div></div></div>
 <script src="fx/effekseer.min.js"></script>
-<script src="game.js?v=0.2.9"></script>
+<script src="game.js?v=0.3.0"></script>
 </body>
 </html>

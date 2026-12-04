@@ -62,3 +62,6 @@ body.ui-a .btns button{color:#3b220d}
 #hud-tl{position:fixed;top:calc(8px + var(--sa));left:calc(8px + var(--sl));display:flex;flex-direction:column;gap:6px;align-items:flex-start;z-index:5;pointer-events:none}
 #hud-tl .panel{position:relative!important;top:auto!important;left:auto!important;transform:none;width:150px;box-sizing:border-box}
 @media (max-width:640px){#hud-tl .panel{width:124px}}
+
+/* boost on the right, above sound/pause */
+#boost{left:auto!important;right:calc(14px + var(--sr))!important;bottom:calc(72px + var(--sb))!important}

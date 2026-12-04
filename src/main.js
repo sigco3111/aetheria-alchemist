@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.2.9';
+export const VERSION = 'v0.3.0';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -93,8 +93,8 @@ async function loadAll() {
   let done = 0; const total = MODEL_LIST.length + SKIES.length + 3;
   const tick = () => { done++; $('loadbar').style.width = (done / total * 100) + '%'; };
   await Promise.all([
-    ...MODEL_LIST.map((n) => new Promise((res) => loader.load(`assets/models/${n}.glb?v=0.2.9`, (g) => { models[n] = g; tick(); res(); }, undefined, () => { tick(); res(); }))),
-    ...ANIM_FILES.map((n) => new Promise((res) => loader.load(`assets/anim/${n}.glb?v=0.2.9`, (g) => { for (const c of g.animations) animClips[c.name] = c; res(); }, undefined, () => res()))),
+    ...MODEL_LIST.map((n) => new Promise((res) => loader.load(`assets/models/${n}.glb?v=0.3.0`, (g) => { models[n] = g; tick(); res(); }, undefined, () => { tick(); res(); }))),
+    ...ANIM_FILES.map((n) => new Promise((res) => loader.load(`assets/anim/${n}.glb?v=0.3.0`, (g) => { for (const c of g.animations) animClips[c.name] = c; res(); }, undefined, () => res()))),
     ...SKIES.map((n) => new Promise((res) => new THREE.TextureLoader().load(`assets/sky/${n}.jpg`, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; skyTex[n] = t; tick(); res(); }, undefined, () => { tick(); res(); }))),
   ]);
 }
@@ -409,14 +409,23 @@ function refreshStack() {
 const keys = {}; const joy = { x: 0, y: 0, id: null, ox: 0, oy: 0 };
 addEventListener('keydown', (e) => { keys[e.code] = true; if (e.code === 'KeyP' || e.code === 'Escape') togglePause(); if (e.code === 'Space') e.preventDefault(); });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
-canvas.addEventListener('pointerdown', (e) => { unlockAudio(); if (joy.id !== null) return; if (e.pointerType === 'mouse' && e.button !== 0) return; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0; const s = $('stick'); s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.classList.add('on'); $('knob').style.transform = ''; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', (e) => { if (e.pointerId !== joy.id) return; let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), m = 50; if (d > m) { dx = dx / d * m; dy = dy / d * m; } joy.x = dx / m; joy.y = dy / m; $('knob').style.transform = `translate(${dx}px,${dy}px)`; });
+let ctrlMode = localStorage.getItem('aeth.ctrl') === 'tap' ? 'tap' : 'joy';
+const tap = { id: null, tx: 0, tz: 0, on: false };
+const tapMark = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.62, 28), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthTest: false })); tapMark.rotation.x = -Math.PI / 2; tapMark.visible = false; tapMark.renderOrder = 9; scene.add(tapMark);
+const _rc = new THREE.Raycaster(), _nd = new THREE.Vector2(), _pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _hit = new THREE.Vector3();
+function setTapTarget(e) { _nd.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); _rc.setFromCamera(_nd, camera); if (_rc.ray.intersectPlane(_pl, _hit)) { tap.tx = _hit.x; tap.tz = _hit.z; tap.on = true; tapMark.position.set(_hit.x, 0.08, _hit.z); tapMark.visible = true; } }
+function setCtrl(m) { ctrlMode = m; localStorage.setItem('aeth.ctrl', m); tap.on = false; tapMark.visible = false; joy.x = joy.y = 0; $('stick').classList.remove('on'); const b = $('b-ctrl'); if (b) b.textContent = m === 'tap' ? '👆' : '🕹'; toast(m === 'tap' ? '조작: 터치한 곳으로 이동' : '조작: 화면 드래그 조이스틱', 2); }
+canvas.addEventListener('pointerdown', (e) => { unlockAudio(); if (ctrlMode === 'tap') { if (e.pointerType === 'mouse' && e.button !== 0) return; tap.id = e.pointerId; setTapTarget(e); canvas.setPointerCapture(e.pointerId); return; } if (joy.id !== null) return; if (e.pointerType === 'mouse' && e.button !== 0) return; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0; const s = $('stick'); s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.classList.add('on'); $('knob').style.transform = ''; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', (e) => { if (ctrlMode === 'tap') { if (e.pointerId === tap.id) setTapTarget(e); return; } if (e.pointerId !== joy.id) return; let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), m = 50; if (d > m) { dx = dx / d * m; dy = dy / d * m; } joy.x = dx / m; joy.y = dy / m; $('knob').style.transform = `translate(${dx}px,${dy}px)`; });
 const endJoy = (e) => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; $('stick').classList.remove('on'); };
-canvas.addEventListener('pointerup', endJoy); canvas.addEventListener('pointercancel', endJoy);
+canvas.addEventListener('pointerup', (e) => { if (e.pointerId === tap.id) tap.id = null; }); canvas.addEventListener('pointerup', endJoy); canvas.addEventListener('pointercancel', endJoy);
 $('boost').addEventListener('pointerdown', (e) => { e.stopPropagation(); keys.Boost = true; });
 $('boost').addEventListener('pointerup', () => { keys.Boost = false; }); $('boost').addEventListener('pointercancel', () => { keys.Boost = false; });
 function inputVec() {
   let x = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), z = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
+  if (x || z) tap.on = false;
+  if (tap.on && player.pos) { const dx = tap.tx - player.pos.x, dz = tap.tz - player.pos.z, d = Math.hypot(dx, dz); if (d < 0.35) { tap.on = false; tapMark.visible = false; } else { x += dx / d * Math.min(1, d / 1.2); z += dz / d * Math.min(1, d / 1.2); } }
+  tapMark.scale.setScalar(1 + 0.12 * Math.sin(performance.now() / 160));
   x += joy.x; z += joy.y; const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } return [x, z];
 }
 
@@ -656,6 +665,7 @@ function frame(now) {
 
 // ---------------------------------------------------------------- UI wiring
 function togglePause() { if (!G.started || $('win').classList.contains('hidden') === false) return; G.paused = !G.paused; $('pause').classList.toggle('hidden', !G.paused); }
+$('b-ctrl').onclick = () => setCtrl(ctrlMode === 'tap' ? 'joy' : 'tap'); $('b-ctrl').textContent = ctrlMode === 'tap' ? '👆' : '🕹';
 $('b-pause').onclick = () => togglePause(); $('resume').onclick = () => togglePause();
 $('b-sound').onclick = () => { muted = !muted; localStorage.setItem('moondust.mute', muted ? '1' : '0'); $('b-sound').textContent = muted ? '🔇' : '🔊'; unlockAudio(); };
 $('b-sound').textContent = muted ? '🔇' : '🔊';
@@ -692,7 +702,7 @@ async function init() {
   requestAnimationFrame(frame);
   // debug / test hooks
   initFx();
-window.__g = { spawnRobot, startLaunch, renderer, camera, scene, S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
+window.__g = { spawnRobot, startLaunch, renderer, camera, scene, setCtrl, tap, S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
   if (qs.get('auto') === '1') { startGame(); }
 }
 init();
