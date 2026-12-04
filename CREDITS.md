@@ -6,4 +6,4 @@
 - Crystal texture: "simple 3d crystals" texture pack, CC0
 - three.js: MIT
 - Effekseer for WebGL runtime 1.80.8: MIT (fx/LICENSE). Sample effects by NextSoft and AndrewFM from the Effekseer sample set: CC0 (fx/SAMPLES-LICENCE-readme.txt). Optional, enabled with ?fx=1.
-- Magic circles are drawn in code.
+- Animated magic circles: SDF sigil shader adapted from Ultra Elements by Humpalumps (MIT), via sigco3111/swallow-the-world (MIT). See src/sigil.js.
