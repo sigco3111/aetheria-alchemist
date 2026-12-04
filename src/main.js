@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.2.3';
+export const VERSION = 'v0.2.4';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -51,7 +51,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 400);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 220);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.6, 0.82);
@@ -223,13 +223,11 @@ function addProp(name, h, x, z, ry, parent, opts) {
 }
 
 function makeCrystal(color) {
-  const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.1, roughness: 0.18, metalness: 0.15, flatShading: true, normalMap: crystalNorm, normalScale: new THREE.Vector2(0.6, 0.6) });
+  const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.5, roughness: 0.18, metalness: 0.15, flatShading: true, normalMap: crystalNorm, normalScale: new THREE.Vector2(0.6, 0.6) });
   const g = new THREE.Group();
   const geo = new THREE.OctahedronGeometry(0.5, 0);
   const defs = [[0, 0, 0, 1.0, 2.4, 1.0, 0], [0.45, 0, 0.15, 0.6, 1.5, 0.6, 0.35], [-0.4, 0, 0.2, 0.55, 1.2, 0.55, -0.4], [0.1, 0, -0.45, 0.5, 1.0, 0.5, 0.2]];
   for (const d of defs) { const m = new THREE.Mesh(geo, mat); m.position.set(d[0], d[4] * 0.5 * 0.5 + 0.05, d[2]); m.scale.set(d[3], d[4], d[5]); m.rotation.z = d[6]; m.rotation.y = d[0] * 3; m.castShadow = true; g.add(m); }
-  const l = new THREE.PointLight(color, 0.7, 4.5, 2); l.position.y = 0.8; g.add(l);
-  g.userData.light = l;
   return g;
 }
 
@@ -600,7 +598,7 @@ function update(dt) {
   // crystal alive state for far islands (respawn timers)
   for (const isl of islands) { if (Math.abs(isl.cx - player.pos.x) <= R + 4) continue; for (const c of isl.crystals) { if (!c.alive) { c.t -= dt; if (c.t <= 0 && !c.claimed) { c.alive = true; c.obj.visible = true; c.obj.scale.setScalar(1); c.s = 1; } } } }
   for (const isl of islands) for (const c of isl.crystals) if (c.alive) c.obj.rotation.y += dt * 0.4;
-  updateSigils(G.time); { const cur = islandAt(player.pos.x); for (const it of islands) { const v = qs.get('sig') !== '0' && Math.abs(it.i - cur) <= 1; it.pad.visible = v; it.spad.visible = v; } for (const rg of rings) rg.pad.visible = qs.get('sig') !== '0' && Math.abs(rg.i - cur) <= 1; } updatePads(dt); updateRings(dt); updateRobots(dt); updateContract(dt); updateMeteors(dt); updateLaunch(dt);
+  updateSigils(G.time); { const cur = islandAt(player.pos.x); for (const it of islands) { const v = qs.get('sig') !== '0' && Math.abs(it.i - cur) <= 1; it.pad.visible = v; it.spad.visible = v; it.g.visible = Math.abs(it.i - cur) <= 1; } for (const rg of rings) rg.pad.visible = qs.get('sig') !== '0' && Math.abs(rg.i - cur) <= 1; } updatePads(dt); updateRings(dt); updateRobots(dt); updateContract(dt); updateMeteors(dt); updateLaunch(dt);
   for (let i = 0; i < 4; i++) { const b = bridgesObj[i]; if (b && b.userData.grow < 1) { b.userData.grow = Math.min(1, b.userData.grow + dt * 0.7); b.scale.x = Math.max(0.001, b.userData.grow); } }
   updateFlyers(dt); updateParticles(dt);
   // camera
@@ -668,7 +666,7 @@ async function init() {
   requestAnimationFrame(frame);
   // debug / test hooks
   initFx();
-window.__g = { S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
+window.__g = { renderer, camera, scene, S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
   if (qs.get('auto') === '1') { startGame(); }
 }
 init();
