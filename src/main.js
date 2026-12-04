@@ -6,7 +6,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.1.0';
+export const VERSION = 'v0.1.1';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -356,7 +356,7 @@ function buildBridge(i) {
 const player = { pos: V(0, 0, 3), vel: V(), facing: 0, stack: 0, stun: 0, model: null, boost: 0, boostCd: 0 };
 let stackGroup, stackMeshes = [];
 function buildPlayer() {
-  const m = cloneModel('Astronaut', 1.55);
+  const m = cloneModel('Astronaut', 2.1);
   player.model = m; player.anims = m.anims; scene.add(m.obj);
   if (m.mixer) { m.anims.Idle && m.anims.Idle.play(); player.cur = 'Idle'; }
   stackGroup = new THREE.Group(); m.obj.add(stackGroup);
@@ -582,7 +582,7 @@ function update(dt) {
   for (let i = 0; i < 4; i++) { const b = bridgesObj[i]; if (b && b.userData.grow < 1) { b.userData.grow = Math.min(1, b.userData.grow + dt * 0.7); b.scale.x = Math.max(0.001, b.userData.grow); } }
   updateFlyers(dt); updateParticles(dt);
   // camera
-  const portrait = innerWidth / innerHeight < 0.8; const off = portrait ? V(0, 17, 12) : V(0, 15, 12.5);
+  const portrait = innerWidth / innerHeight < 0.8; const off = portrait ? V(0, 27, 16) : V(0, 20, 15);
   const focus = G.camTarget ? G.camTarget : player.pos; const want = focus.clone().add(off); if (G.camTarget) want.add(V(-4, 2, 5));
   camPos.lerp(want, 1 - Math.exp(-5 * dt)); camLook.lerp(focus.clone().add(V(0, 0.5, G.camTarget ? 0 : -1)), 1 - Math.exp(-8 * dt));
   const sh = G.shake; G.shake = Math.max(0, G.shake - dt * 2);
