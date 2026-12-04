@@ -102,3 +102,9 @@ body .card .credits{color:#fff3d6!important;opacity:.85}
 #vbadge.hidden{display:none}
 #vsum .vreset{font-size:12px;opacity:.9}
 #vsum p{line-height:1.6}
+
+#dlg .dbox{padding-left:104px;min-height:96px}
+#dport{position:absolute;left:-6px;bottom:-4px;width:108px;height:108px;object-fit:cover;border:3px solid #d9ad4a;border-radius:10px;background:#4c8a96;box-shadow:0 3px 8px #000a;transform-origin:50% 100%}
+#dport.pop{animation:dpop .22s ease-out}
+@keyframes dpop{0%{transform:translateY(5px) scale(.96)}100%{transform:none}}
+#dlgtext{word-break:keep-all}

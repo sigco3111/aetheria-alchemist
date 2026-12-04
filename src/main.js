@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.4.2';
+export const VERSION = 'v0.4.3';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -697,7 +697,7 @@ function startGame() {
   if (S.done) { G.launching = false; }
   updateBadge();
   if (!S.story || !S.story.intro) setTimeout(() => storyOnce('intro'), 1400);
-  else if (META.voyages > 0 && !S.story.voyage) setTimeout(() => { S.story.voyage = true; saveGame(); showDialog([`항로 ${META.voyages + 1}이다. 바람이 더 거세졌어, 비용도 올랐고.`, `대신 별조각 ${META.shards}개가 도와줄 거야. 판매 골드 +${META.shards * 10}%!`], () => toast(`항로 ${META.voyages + 1} 시작 · 판매 골드 +${META.shards * 10}%`, 4)); }, 1400);
+  else if (META.voyages > 0 && !S.story.voyage) setTimeout(() => { S.story.voyage = true; saveGame(); showDialog([`@g항로 ${META.voyages + 1}이다. 바람이 더 거세졌어, 비용도 올랐고.`, `@h대신 별조각 ${META.shards}개가 도와줄 거야. 판매 골드 +${META.shards * 10}%!`], () => toast(`항로 ${META.voyages + 1} 시작 · 판매 골드 +${META.shards * 10}%`, 4)); }, 1400);
 }
 
 // ---------------------------------------------------------------- upgrade tree (연금술 노트)
@@ -726,13 +726,15 @@ $('b-tree').onclick = () => ($('tree').classList.contains('hidden') ? openTree()
 
 // ---------------------------------------------------------------- story (연금술사 에테르)
 const STORY = {
-  intro: ['어서 와, 견습생! 나는 연금술사 에테르야.', '하늘섬의 수정은 마나가 굳은 거야. 위를 걸으면 배낭에 담기지.', '빛나는 마법진에 서서 골드를 내면 다리를 놓고 골렘을 부릴 수 있어.', '목표는 다섯 번째 섬 부두에서 비행선을 띄우는 거야. 바람이 좋을 때 떠나자!'],
-  b0: ['첫 다리가 놓였네! 다음은 서리 하늘섬이야. 바닥이 미끄러우니 조심해.', '아, 아래쪽 📜 버튼이 내 연금술 노트야. 골드로 새 기술을 익혀 봐.'],
-  rocket: ['비행선이 준비됐어! 이 섬들과도 잠시 작별이네.', '마지막 수정까지 챙겼지? 자, 출항이다!'],
+  intro: ['@h어서 와, 견습생! 나는 연금술사 에테르야.', '하늘섬의 수정은 마나가 굳은 거야. 위를 걸으면 배낭에 담기지.', '@s빛나는 마법진에 서서 골드를 내면 다리를 놓고 골렘을 부릴 수 있어.', '@h목표는 다섯 번째 섬 부두에서 비행선을 띄우는 거야. 바람이 좋을 때 떠나자!'],
+  b0: ['@h첫 다리가 놓였네! 다음은 서리 하늘섬이야. 바닥이 미끄러우니 조심해.', '@s아, 아래쪽 📜 버튼이 내 연금술 노트야. 골드로 새 기술을 익혀 봐.'],
+  rocket: ['@h비행선이 준비됐어! 이 섬들과도 잠시 작별이네.', '@g마지막 수정까지 챙겼지? 자, 출항이다!'],
 };
 let dlg = null;
-function showDialog(lines, done) { if (!lines || !lines.length) { done && done(); return; } dlg = { lines, i: 0, done, was: G.paused }; G.dialog = true; G.paused = true; $('dlg').classList.remove('hidden'); $('dlgtext').textContent = lines[0]; $('dlgnext').textContent = lines.length > 1 ? '다음' : '확인'; }
-function nextDialog() { if (!dlg) return; dlg.i++; if (dlg.i >= dlg.lines.length) { $('dlg').classList.add('hidden'); const d = dlg; dlg = null; G.dialog = false; G.paused = d.was; d.done && d.done(); return; } $('dlgtext').textContent = dlg.lines[dlg.i]; $('dlgnext').textContent = dlg.i === dlg.lines.length - 1 ? '확인' : '다음'; }
+const PORTRAITS = ['n', 's', 'h', 'g'];
+function setLine(t) { let ex = 'n'; const m = /^@([nshg])/.exec(t); if (m) { ex = m[1]; t = t.slice(2); } $('dlgtext').textContent = t; const im = $('dport'); const src = `assets/portraits/aether-${ex}.webp`; if (im.getAttribute('src') !== src) im.setAttribute('src', src); im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); }
+function showDialog(lines, done) { if (!lines || !lines.length) { done && done(); return; } dlg = { lines, i: 0, done, was: G.paused }; G.dialog = true; G.paused = true; $('dlg').classList.remove('hidden'); setLine(lines[0]); $('dlgnext').textContent = lines.length > 1 ? '다음' : '확인'; }
+function nextDialog() { if (!dlg) return; dlg.i++; if (dlg.i >= dlg.lines.length) { $('dlg').classList.add('hidden'); const d = dlg; dlg = null; G.dialog = false; G.paused = d.was; d.done && d.done(); return; } setLine(dlg.lines[dlg.i]); $('dlgnext').textContent = dlg.i === dlg.lines.length - 1 ? '확인' : '다음'; }
 $('dlgnext').onclick = nextDialog; $('dlg').addEventListener('pointerdown', (e) => { if (e.target.id !== 'dlgnext') nextDialog(); });
 function storyOnce(id, done) { if (S.story && S.story[id]) { done && done(); return; } S.story = S.story || {}; S.story[id] = true; saveGame(); showDialog(STORY[id], done); }
 let npc = null;
