@@ -2,7 +2,7 @@
 
 A small 3D mining and trading game for the browser, inspired by the loop of Crystal Outpost. All code here is written from scratch. No code or art from the original is used.
 
-Play: https://sigco3111.github.io/moondust-outpost/
+Play: https://sigco3111.github.io/aetheria-alchemist/
 
 ## How to play
 - Move: WASD / arrow keys, or the on-screen stick on phones.

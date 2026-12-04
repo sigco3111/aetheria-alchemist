@@ -2,7 +2,7 @@
 
 브라우저에서 즐기는 3D 채굴·판매 게임입니다. Crystal Outpost의 게임 루프에서 영감을 받았고, 코드와 그래픽은 모두 새로 만들었거나 CC0 에셋입니다.
 
-플레이: https://sigco3111.github.io/moondust-outpost/
+플레이: https://sigco3111.github.io/aetheria-alchemist/
 
 - 이동: WASD / 방향키, 휴대폰은 화면 스틱
 - 수정을 캐서 빛나는 판매 구역에 놓으면 크레딧을 얻습니다

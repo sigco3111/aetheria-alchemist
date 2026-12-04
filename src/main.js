@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.2.2';
+export const VERSION = 'v0.2.3';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -43,11 +43,11 @@ const speed = () => BASE_SPEED + S.speedLv * SPEED_STEP;
 // ---------------------------------------------------------------- renderer
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, powerPreference: 'high-performance' });
-let pixelRatio = Math.min(devicePixelRatio || 1, isTouch ? 2 : 1.75);
+let pixelRatio = Math.min(devicePixelRatio || 1, isTouch ? 1.5 : 1.5);
 if (qs.get('q') === 'low') pixelRatio = 1;
 renderer.setPixelRatio(pixelRatio);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
@@ -57,14 +57,14 @@ composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.6, 0.82);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
-let bloomOn = qs.get('bloom') !== '0';
+let bloomOn = qs.get('bloom') === '1' || (qs.get('bloom') !== '0' && !isTouch);
 
 const hemi = new THREE.HemisphereLight(0xbcd6ff, 0x1a1c2e, 0.9);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xdfeaff, 2.4);
 sun.position.set(-12, 22, 10);
 sun.castShadow = true;
-const sm = isTouch ? 1024 : 2048;
+const sm = isTouch ? 1024 : 1536;
 sun.shadow.mapSize.set(sm, sm);
 Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
@@ -600,7 +600,7 @@ function update(dt) {
   // crystal alive state for far islands (respawn timers)
   for (const isl of islands) { if (Math.abs(isl.cx - player.pos.x) <= R + 4) continue; for (const c of isl.crystals) { if (!c.alive) { c.t -= dt; if (c.t <= 0 && !c.claimed) { c.alive = true; c.obj.visible = true; c.obj.scale.setScalar(1); c.s = 1; } } } }
   for (const isl of islands) for (const c of isl.crystals) if (c.alive) c.obj.rotation.y += dt * 0.4;
-  updateSigils(G.time); updatePads(dt); updateRings(dt); updateRobots(dt); updateContract(dt); updateMeteors(dt); updateLaunch(dt);
+  updateSigils(G.time); { const cur = islandAt(player.pos.x); for (const it of islands) { const v = qs.get('sig') !== '0' && Math.abs(it.i - cur) <= 1; it.pad.visible = v; it.spad.visible = v; } for (const rg of rings) rg.pad.visible = qs.get('sig') !== '0' && Math.abs(rg.i - cur) <= 1; } updatePads(dt); updateRings(dt); updateRobots(dt); updateContract(dt); updateMeteors(dt); updateLaunch(dt);
   for (let i = 0; i < 4; i++) { const b = bridgesObj[i]; if (b && b.userData.grow < 1) { b.userData.grow = Math.min(1, b.userData.grow + dt * 0.7); b.scale.x = Math.max(0.001, b.userData.grow); } }
   updateFlyers(dt); updateParticles(dt);
   // camera
@@ -626,7 +626,7 @@ function frame(now) {
     update(dt * (G.speedup || 1)); if (G.speedup > 1) for (let i = 1; i < G.speedup; i++) update(dt);
   }
   // adaptive quality
-  if (dt > 0) { G.fpsAcc += dt; G.fpsN++; if (G.fpsAcc > 2) { const fps = G.fpsN / G.fpsAcc; G.fps = fps; if (fps < 30 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); composer.setPixelRatio(pixelRatio); renderer.setPixelRatio(pixelRatio); resize(); } else if (fps < 24 && bloomOn) { bloomOn = false; } G.fpsAcc = 0; G.fpsN = 0; } }
+  if (dt > 0) { G.fpsAcc += dt; G.fpsN++; if (G.fpsAcc > 2) { const fps = G.fpsN / G.fpsAcc; G.fps = fps; if (fps < 40 && pixelRatio > 0.75) { pixelRatio = Math.max(0.75, pixelRatio - 0.25); composer.setPixelRatio(pixelRatio); renderer.setPixelRatio(pixelRatio); resize(); } else if (fps < 34 && bloomOn) { bloomOn = false; } G.fpsAcc = 0; G.fpsN = 0; } }
   bloom.enabled = bloomOn; if (bloomOn) composer.render(); else renderer.render(scene, camera); fxDraw(dt);
 }
 

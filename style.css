@@ -48,3 +48,11 @@ button{font-family:inherit;color:#e8f4ff;cursor:pointer}
 
 .panel .cbody{color:#17335a;font-weight:600}
 @media (max-width:640px){.panel{padding:4px 8px;border-width:9px;border-image-width:9px}.panel .v{font-size:19px}.tl2{top:calc(60px + var(--sa))}.tr{top:calc(8px + var(--sa));left:auto;width:150px}.panel .k{font-size:10px}}
+/* v0.2.3: dark panels for contrast */
+.panel{border:1px solid #4aa3e0;border-image:none;border-radius:10px;background:linear-gradient(#10243f,#0a1830);background-color:#0a1830ee;box-shadow:0 2px 8px #000a,inset 0 1px 0 #ffffff22;filter:none;padding:6px 12px}
+.panel .k{color:#a9ddff;font-size:12px;font-weight:600;opacity:1}
+.panel .v{color:#ffe27a}
+.panel .sub{color:#e6f3ff}
+.panel .cbody,.tc .k{color:#fff}
+.lab{background:#0a1830b8;padding:2px 8px;border-radius:8px;border:1px solid #ffffff22}
+@media (max-width:640px){.panel{padding:4px 8px}.panel .k{font-size:11px}}
