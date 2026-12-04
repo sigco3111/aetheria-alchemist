@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.4.3';
+export const VERSION = 'v0.4.4';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -231,7 +231,7 @@ function floatText(worldPos, text, cls = '') {
   setTimeout(() => el.remove(), 1000);
 }
 let toastT = 0;
-function toast(msg, sec = 2.4) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); toastT = sec; }
+function toast(msg, sec = 2.4) { const t = $('toast'); t.textContent = msg; { const hb = $('hud-tl').getBoundingClientRect().bottom; t.style.top = innerWidth <= 640 ? `${Math.round(hb + 8)}px` : ''; } t.classList.add('on'); toastT = sec; }
 
 // ---------------------------------------------------------------- world build
 const world = new THREE.Group(); scene.add(world);
@@ -793,7 +793,7 @@ async function init() {
   requestAnimationFrame(frame);
   // debug / test hooks
   initFx();
-window.__g = { spawnMeteor, meteors, META, showDialog, openTree, shardsFor, showWin, makeCard, spawnRobot, startLaunch, renderer, camera, scene, setCtrl, tap, S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
+window.__g = { toast, spawnMeteor, meteors, META, showDialog, openTree, shardsFor, showWin, makeCard, spawnRobot, startLaunch, renderer, camera, scene, setCtrl, tap, S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
   if (qs.get('auto') === '1') { startGame(); }
 }
 init();

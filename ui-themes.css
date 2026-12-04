@@ -108,3 +108,5 @@ body .card .credits{color:#fff3d6!important;opacity:.85}
 #dport.pop{animation:dpop .22s ease-out}
 @keyframes dpop{0%{transform:translateY(5px) scale(.96)}100%{transform:none}}
 #dlgtext{word-break:keep-all}
+
+@media (max-width:640px){#toast{white-space:normal;text-align:center;max-width:88vw;width:max-content;z-index:6}}
