@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.2.8';
+export const VERSION = 'v0.2.9';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -93,8 +93,8 @@ async function loadAll() {
   let done = 0; const total = MODEL_LIST.length + SKIES.length + 3;
   const tick = () => { done++; $('loadbar').style.width = (done / total * 100) + '%'; };
   await Promise.all([
-    ...MODEL_LIST.map((n) => new Promise((res) => loader.load(`assets/models/${n}.glb`, (g) => { models[n] = g; tick(); res(); }, undefined, () => { tick(); res(); }))),
-    ...ANIM_FILES.map((n) => new Promise((res) => loader.load(`assets/anim/${n}.glb`, (g) => { for (const c of g.animations) animClips[c.name] = c; res(); }, undefined, () => res()))),
+    ...MODEL_LIST.map((n) => new Promise((res) => loader.load(`assets/models/${n}.glb?v=0.2.9`, (g) => { models[n] = g; tick(); res(); }, undefined, () => { tick(); res(); }))),
+    ...ANIM_FILES.map((n) => new Promise((res) => loader.load(`assets/anim/${n}.glb?v=0.2.9`, (g) => { for (const c of g.animations) animClips[c.name] = c; res(); }, undefined, () => res()))),
     ...SKIES.map((n) => new Promise((res) => new THREE.TextureLoader().load(`assets/sky/${n}.jpg`, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; skyTex[n] = t; tick(); res(); }, undefined, () => { tick(); res(); }))),
   ]);
 }

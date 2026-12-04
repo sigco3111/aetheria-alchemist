@@ -1,0 +1,1 @@
+export default async (page,{shot}) => { await page.goto('http://localhost:8124/index.html?q=low&bloom=0'); await page.waitForFunction(() => window.__g,{timeout:60000}); await page.waitForTimeout(1500); await shot('v9-title'); console.log(await page.evaluate(()=>window.__g.G.version+' '+Object.keys(window.__g.player.anims||{}))); };
