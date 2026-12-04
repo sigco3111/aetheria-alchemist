@@ -56,3 +56,8 @@ button{font-family:inherit;color:#e8f4ff;cursor:pointer}
 .panel .cbody,.tc .k{color:#fff}
 .lab{background:#0a1830b8;padding:2px 8px;border-radius:8px;border:1px solid #ffffff22}
 @media (max-width:640px){.panel{padding:4px 8px}.panel .k{font-size:11px}}
+/* v0.2.5: dark start/menu cards */
+.card{border:1px solid #4aa3e0;border-image:none;border-radius:14px;background:linear-gradient(#10243f,#0a1830);box-shadow:0 6px 24px #000c,inset 0 1px 0 #ffffff22;filter:none}
+.card h1{color:#fff;text-shadow:0 2px 6px #000}
+.card p{color:#e6f3ff}
+.card ul{color:#cfe8ff}

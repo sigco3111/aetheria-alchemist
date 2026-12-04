@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.2.4';
+export const VERSION = 'v0.2.5';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -97,7 +97,9 @@ async function loadAll() {
 function cloneModel(name, targetH, opts = {}) {
   const g = models[name]; if (!g) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, targetH, 1), new THREE.MeshStandardMaterial({ color: 0x888888 })); const o = new THREE.Group(); o.add(m); m.position.y = targetH / 2; return { obj: o, anims: {}, mixer: null }; }
   const root = SkeletonUtils.clone(g.scene);
+  root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root);
+  { let sb = null; root.traverse((o) => { if (o.isSkinnedMesh && o.computeBoundingBox) { o.skeleton.update(); o.computeBoundingBox(); const b = o.boundingBox.clone().applyMatrix4(o.matrixWorld); sb = sb ? sb.union(b) : b; } }); if (sb && isFinite(sb.max.y - sb.min.y) && sb.max.y - sb.min.y > 0) { box.copy(sb); } }
   const h = box.max.y - box.min.y || 1;
   const k = targetH / h;
   const wrap = new THREE.Group();
@@ -127,7 +129,7 @@ function unlockAudio() { if (!actx) { try { actx = new (window.AudioContext || w
 function tone(f, d = 0.12, type = 'sine', vol = 0.12, slide = 0, delay = 0) {
   if (!actx || muted) return; const t = actx.currentTime + delay;
   const o = actx.createOscillator(), g = actx.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+  o.type = type; o.frequency.setValueAtTime(isFinite(f) ? f : 440, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
 }
@@ -362,7 +364,7 @@ function buildBridge(i) {
 const player = { pos: V(0, 0, 3), vel: V(), facing: 0, stack: 0, stun: 0, model: null, boost: 0, boostCd: 0 };
 let stackGroup, stackMeshes = [];
 function buildPlayer() {
-  const m = cloneModel('Astronaut', 2.1);
+  const m = cloneModel('Astronaut', 3.0);
   player.model = m; player.anims = m.anims; scene.add(m.obj);
   if (m.mixer) { m.anims.Idle && m.anims.Idle.play(); player.cur = 'Idle'; }
   stackGroup = new THREE.Group(); m.obj.add(stackGroup);
