@@ -1,20 +1,55 @@
-# Aetheria Alchemist (문더스트 아웃포스트)
+# 에테리아 연금술사 (Aetheria Alchemist)
 
-A small 3D mining and trading game for the browser, inspired by the loop of Crystal Outpost. All code here is written from scratch. No code or art from the original is used.
+![플레이 화면](docs/screens/pc-2-play.jpg)
 
-Play: https://sigco3111.github.io/aetheria-alchemist/
+하늘섬에서 마나 수정을 캐고, 팔고, 다리를 놓아 다섯 번째 섬 부두에서 비행선을 띄우는 3D 채굴·판매 게임입니다. 브라우저에서 바로 실행되고 휴대폰 터치 조작을 지원합니다.
 
-## How to play
-- Move: WASD / arrow keys, or the on-screen stick on phones.
-- Walk over crystals to mine them, carry them to the glowing pad, and sell for credits.
-- Spend credits at the rings: bigger backpack, faster boots, helper robots, bridges to the next asteroid, and the final rocket.
+**플레이:** https://sigco3111.github.io/aetheria-alchemist/
 
-## Build
+Crystal Outpost의 게임 루프(채굴, 판매, 업그레이드, 탈출)에서 영감을 받았지만 코드와 화면은 모두 새로 만들었고, 원작의 코드나 그림은 쓰지 않았습니다.
+
+## 주요 기능
+- **다섯 개의 하늘섬**: 초원, 서리, 화염, 요정, 비행선 부두. 섬마다 수정 가격과 분위기가 다릅니다. 첫 섬에는 낙석이 없고 섬이 올라갈수록 낙석 간격이 짧아집니다(2섬 약 7초, 3섬 5.5초, 4섬 4.3초, 5섬 3.4초).
+- **채굴과 판매**: 수정 위를 걸으면 배낭에 담기고, 판매 구역에서 골드로 바뀝니다.
+- **마법진 구매**: 배낭 확장, 이동 속도, 골렘 고용, 다리 건설, 비행선 주문.
+- **골렘**: 수정을 자동으로 캐서 판매 구역에 가져갑니다.
+- **낙석**: 붉은 경고 링이 1.5초 보이다가 바위가 떨어집니다. 맞으면 배낭 수정을 잃고(마력 방패가 없으면 전부) 잠시 기절합니다. 골렘도 맞으면 들고 있던 수정을 잃습니다.
+- **연금술 노트(📜)**: 채굴 범위, 시장 거래, 비약 정제, 골렘 태엽, 마력 방패 업그레이드.
+- **부스트 버튼**: 짧게 빨리 달리고, 쿨다운이 있습니다.
+- **연금술사 에테르**: 표정 4종(기본, 놀람, 기쁨, 진지)의 일러스트와 함께 이야기를 안내합니다.
+- **재출항**: 비행선으로 탈출하면 요약 팝업에서 새 항로를 시작합니다. 별조각을 모아 판매 골드가 늘고, 다리/로켓/노트 비용은 항로마다 25%씩 오릅니다. 기록 카드를 공유할 수 있습니다.
+- **저장**: 5초마다, 그리고 탭을 닫거나 숨길 때 자동 저장합니다. "새로 시작"으로 초기화할 수 있습니다.
+
+## 플레이 방법
+- PC: WASD 또는 방향키로 이동, Shift로 부스트.
+- 휴대폰: 화면 스틱 또는 탭 이동(🕹 버튼으로 전환), 오른쪽 아래 "부스트" 버튼.
+- 빛나는 링에 서서 골드를 내면 구매가 진행됩니다.
+
+## 스크린샷
+| 휴대폰 | | |
+| --- | --- | --- |
+| ![플레이](docs/screens/phone-1-play.jpg) | ![에테르 대사](docs/screens/phone-2-aether.jpg) | ![연금술 노트](docs/screens/phone-3-notes.jpg) |
+| ![낙석 경고](docs/screens/phone-4-meteor.jpg) | ![비행선](docs/screens/phone-5-airship.jpg) | ![출항 성공](docs/screens/phone-6-voyage.jpg) |
+
+PC: ![에테르 대사](docs/screens/pc-1-aether.jpg) ![화염 하늘섬](docs/screens/pc-3-island3.jpg)
+
+## 설치와 실행
 ```
 npm install
 npx esbuild src/main.js --bundle --minify --format=iife --outfile=game.js
 ```
-Open `index.html` from any static server.
+정적 서버로 `index.html`을 열면 됩니다. `?q=low`는 렌더 해상도를 1배로 낮추는 저사양 모드, `?fx=0`은 Effekseer 이펙트 끄기입니다.
 
-## Credits
-See [CREDITS.md](CREDITS.md). Code is MIT, see [LICENSE](LICENSE).
+## 기술 상세
+- three.js(0.160)와 esbuild로 만든 단일 번들(`game.js`). 서버 없이 정적 페이지로 동작합니다.
+- 모델은 glTF를 불러와 사용하고, 캐릭터 애니메이션은 KayKit Rig_Medium 클립을 씁니다.
+- Effekseer 이펙트는 기본 켜짐이며 프레임이 낮으면 자동으로 꺼집니다.
+- 저장은 브라우저 localStorage(`aeth.meta`는 항로 기록, 그 외는 현재 항로 진행)입니다.
+- 구조: `src/main.js`(게임 로직), `src/sigil.js`(마법진 셰이더), `style.css`와 `ui-themes.css`(UI), `dev/`(캡처와 테스트 스크립트).
+
+## 검증 상태
+- 확인함: 배포된 주소에서 PC(1280x720)와 휴대폰(390x780) 헤드리스 브라우저로 시작, 대사, 업그레이드, 낙석, 이륙, 출항 화면, 저장과 재시작 동작, 콘솔 오류와 404 없음.
+- 확인 못 함: 실제 휴대폰에서의 프레임 속도와 터치 감각, 실제 GPU에서의 Effekseer 이펙트 모습(헤드리스에서는 자동으로 꺼짐), 장시간 플레이 밸런스.
+
+## 라이선스와 크레딧
+코드는 MIT([LICENSE](LICENSE)). 모델, UI, 폰트, 이펙트의 출처와 라이선스는 [CREDITS.md](CREDITS.md)에 있습니다. 에테르 일러스트는 이 게임을 위해 AI로 생성한 원본입니다.

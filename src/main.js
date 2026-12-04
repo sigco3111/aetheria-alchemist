@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.4.4';
+export const VERSION = 'v0.4.5';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -37,6 +37,7 @@ const fresh = () => ({ money: 0, capLv: 0, speedLv: 0, robots: [0, 0, 0, 0, 0], 
 let S = fresh();
 function loadSave() { try { const j = JSON.parse(localStorage.getItem(SAVE_KEY)); if (j && j.v === 1) { S = Object.assign(fresh(), j.s); return true; } } catch (e) {} return false; }
 function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, s: S })); } catch (e) {} }
+addEventListener('pagehide', () => saveGame()); document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
 const cap = () => BASE_CAP + S.capLv * CAP_STEP;
 const speed = () => BASE_SPEED + S.speedLv * SPEED_STEP;
 const META_KEY = 'aeth.meta';
