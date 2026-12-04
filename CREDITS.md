@@ -15,3 +15,4 @@
 ## Models (v0.2.7)
 - Engineer, Skeleton Golem: KayKit Adventurers / Skeletons by Kay Lousberg, CC0, www.kaylousberg.com
 - Pirate ship (large): Kenney Pirate Kit, CC0, https://kenney.nl (balloon and propeller added in code)
+- Character animations (Idle, Walk, Run): KayKit Character Animations (Rig_Medium) by Kay Lousberg, CC0

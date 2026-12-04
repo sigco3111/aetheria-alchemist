@@ -57,3 +57,8 @@ body.ui-c .card .eng{color:#8a1f12}
 body.ui-c .card .credits{color:#6b4a20}
 body.ui-a .btns button,body.ui-c .btns button{color:#3b220d;font-size:20px;filter:none}
 body.ui-a .btns button{color:#3b220d}
+
+/* stacked top-left HUD: gold above pack, never overlapping */
+#hud-tl{position:fixed;top:calc(8px + var(--sa));left:calc(8px + var(--sl));display:flex;flex-direction:column;gap:6px;align-items:flex-start;z-index:5;pointer-events:none}
+#hud-tl .panel{position:relative!important;top:auto!important;left:auto!important;transform:none;width:150px;box-sizing:border-box}
+@media (max-width:640px){#hud-tl .panel{width:124px}}

@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.2.7';
+export const VERSION = 'v0.2.8';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -84,6 +84,8 @@ addEventListener('resize', resize); resize();
 // ---------------------------------------------------------------- assets
 const loader = new GLTFLoader();
 const models = {};
+const ANIM_FILES = ['Rig_Medium_General', 'Rig_Medium_MovementBasic'];
+const animClips = {};
 const MODEL_LIST = ['Engineer', 'SkeletonGolem', 'ShipLarge', 'Astronaut', 'Mech', 'RobotExpressive', 'Base_Large', 'Geodesic_Dome', 'Building_L', 'House_Pod', 'Solar_Panel', 'Roof_Antenna', 'Rock_Large', 'Rock', 'Spaceship', 'Plant', 'Tree_Spikes', 'Tree_Light', 'Tree_Lava', 'Rover', 'Pickup_Crate', 'Planet', 'Solar_Panel_Ground', 'Round_Rover'];
 const SKIES = ['dark', 'day', 'galaxy', 'nebula', 'band'];
 const skyTex = {};
@@ -92,11 +94,13 @@ async function loadAll() {
   const tick = () => { done++; $('loadbar').style.width = (done / total * 100) + '%'; };
   await Promise.all([
     ...MODEL_LIST.map((n) => new Promise((res) => loader.load(`assets/models/${n}.glb`, (g) => { models[n] = g; tick(); res(); }, undefined, () => { tick(); res(); }))),
+    ...ANIM_FILES.map((n) => new Promise((res) => loader.load(`assets/anim/${n}.glb`, (g) => { for (const c of g.animations) animClips[c.name] = c; res(); }, undefined, () => res()))),
     ...SKIES.map((n) => new Promise((res) => new THREE.TextureLoader().load(`assets/sky/${n}.jpg`, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; skyTex[n] = t; tick(); res(); }, undefined, () => { tick(); res(); }))),
   ]);
 }
 function cloneModel(name, targetH, opts = {}) {
   const g = models[name]; if (!g) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, targetH, 1), new THREE.MeshStandardMaterial({ color: 0x888888 })); const o = new THREE.Group(); o.add(m); m.position.y = targetH / 2; return { obj: o, anims: {}, mixer: null }; }
+  if ((name === 'Engineer' || name === 'SkeletonGolem') && !g.animations.length) { const mp = { Idle_A: 'Idle', Walking_B: 'Walk', Running_A: 'Run' }; for (const k in mp) if (animClips[k]) { const c = animClips[k].clone(); c.name = mp[k]; g.animations.push(c); } }
   const root = SkeletonUtils.clone(g.scene);
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root);
@@ -428,7 +432,7 @@ function moveEntity(pos, dx, dz) {
 
 // ---------------------------------------------------------------- robots
 function spawnRobot(i) {
-  const isl = islands[i]; const m = cloneModel('SkeletonGolem', 2.0);
+  const isl = islands[i]; const m = cloneModel('SkeletonGolem', 2.4);
   const r = { i, obj: m.obj, m, pos: V(isl.cx - 5 + rand(-1, 1), 0, -3 + rand(-1, 1)), state: 'seek', target: null, carry: 0, t: 0, cur: 'Idle', anims: m.anims, ph: rand(0, 6) };
   scene.add(r.obj); if (m.anims.Idle) m.anims.Idle.play(); robots.push(r);
   const b = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 6, 20), new THREE.MeshBasicMaterial({ color: 0x6dff9a })); b.rotation.x = Math.PI / 2; b.position.y = 0.05; r.obj.add(b);
