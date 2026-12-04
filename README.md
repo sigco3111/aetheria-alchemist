@@ -1,4 +1,4 @@
-# Moondust Outpost (문더스트 아웃포스트)
+# Aetheria Alchemist (문더스트 아웃포스트)
 
 A small 3D mining and trading game for the browser, inspired by the loop of Crystal Outpost. All code here is written from scratch. No code or art from the original is used.
 

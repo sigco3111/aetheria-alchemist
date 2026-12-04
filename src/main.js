@@ -6,7 +6,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.1.1';
+export const VERSION = 'v0.2.0';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -14,11 +14,11 @@ const qs = new URLSearchParams(location.search);
 // ---------------------------------------------------------------- config
 const R = 13, SPACING = 36;
 const ISLANDS = [
-  { name: '1. 달 표면', sub: '튜토리얼 · 회색 크레이터', ground: 0x6d7385, rim: 0x59d2ff, crystal: 0x4cc8ff, value: 4, sky: 'dark', fog: 0x0a1020, light: 0xdfeaff, meteor: 0 },
-  { name: '2. 얼음 소행성', sub: '미끄러운 빙판 · 운석 주의', ground: 0xa9d3e8, rim: 0xbff0ff, crystal: 0x9ff3ff, value: 9, sky: 'day', fog: 0x16304a, light: 0xe8f6ff, meteor: 9 },
-  { name: '3. 용암 소행성', sub: '고가 수정 · 운석 빈번', ground: 0x5a3b36, rim: 0xff6a2a, crystal: 0xff5a3a, value: 20, sky: 'nebula', fog: 0x2a0d0a, light: 0xffd2b0, meteor: 5.5 },
-  { name: '4. 에일리언 소행성', sub: '발광 포자 · 로봇 효율 UP', ground: 0x3b5a55, rim: 0xb86bff, crystal: 0xc36bff, value: 42, sky: 'galaxy', fog: 0x120a26, light: 0xe6d0ff, meteor: 6.5, robotBonus: 1.5 },
-  { name: '5. 발사대', sub: '우주선을 발사하세요', ground: 0x7a7f8f, rim: 0xffd04a, crystal: 0xffdc4a, value: 90, sky: 'band', fog: 0x101424, light: 0xfff2d8, meteor: 8 },
+  { name: '1. 초원 하늘섬', sub: '튜토리얼 · 이끼 낀 초원', ground: 0x6d7385, rim: 0x59d2ff, crystal: 0x4cc8ff, value: 4, sky: 'day', fog: 0x2a3f66, light: 0xdfeaff, meteor: 0 },
+  { name: '2. 서리 하늘섬', sub: '미끄러운 빙판 · 낙석 주의', ground: 0xa9d3e8, rim: 0xbff0ff, crystal: 0x9ff3ff, value: 9, sky: 'day', fog: 0x16304a, light: 0xe8f6ff, meteor: 9 },
+  { name: '3. 화염 하늘섬', sub: '고가 수정 · 낙석 빈번', ground: 0x5a3b36, rim: 0xff6a2a, crystal: 0xff5a3a, value: 20, sky: 'day', fog: 0x4a2a30, light: 0xffd2b0, meteor: 5.5 },
+  { name: '4. 요정 하늘섬', sub: '발광 포자 · 골렘 효율 UP', ground: 0x3b5a55, rim: 0xb86bff, crystal: 0xc36bff, value: 42, sky: 'day', fog: 0x2a1f4a, light: 0xe6d0ff, meteor: 6.5, robotBonus: 1.5 },
+  { name: '5. 비행선 부두', sub: '비행선을 띄우세요', ground: 0x7a7f8f, rim: 0xffd04a, crystal: 0xffdc4a, value: 90, sky: 'day', fog: 0x2a3550, light: 0xfff2d8, meteor: 8 },
 ];
 const BRIDGE_COST = [150, 600, 2000, 5500];
 const ROCKET_COST = 14000;
@@ -232,12 +232,15 @@ function makeCrystal(color) {
   return g;
 }
 
+const SKYC = [['#5fb3ff','#ffe9c2'],['#7fc4e8','#e8f6ff'],['#e8806a','#ffd9a0'],['#6a5acd','#f2b6ff'],['#4a78c8','#ffe2a0']];
+const skyCache = {};
+function skyGrad(i) { if (skyCache[i]) return skyCache[i]; const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, SKYC[i][0]); gr.addColorStop(1, SKYC[i][1]); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (skyCache[i] = t); }
 function buildIsland(i) {
   const th = ISLANDS[i]; const cx = islandCx(i);
   const g = new THREE.Group(); g.position.set(cx, 0, 0); world.add(g);
   // body
-  const SHAPE = qs.get('shape') || 'blob'; const FANT = qs.get('fantasy') === '1';
-  const ground = FANT ? [0x5f8f4a, 0x8fb7a8, 0x7a6a8f, 0x4f8a7a, 0x9a8a5a][i] : th.ground;
+  const SHAPE = qs.get('shape') || 'blob'; const FANT = qs.get('fantasy') !== '0';
+  const ground = FANT ? [0x4f9a3f, 0x9fd0e0, 0xd9693a, 0x3fa58a, 0xc9a45a][i] : th.ground;
   const seg = SHAPE === 'hex' ? 6 : 64;
   const fr = (a) => SHAPE === 'hex' ? 1 : 1 + 0.10 * Math.sin(3 * a + i) + 0.06 * Math.sin(5 * a + 2 * i + 1) + 0.03 * Math.sin(9 * a + i * 3);
   const shape = (geo, k) => { const pos = geo.attributes.position; for (let v = 0; v < pos.count; v++) { const x = pos.getX(v), z = pos.getZ(v); const a = Math.atan2(z, x); const f = SHAPE === 'cliff' ? fr(a) * (1 + 0.04 * Math.sin(a * 17 + pos.getY(v) * 2)) : fr(a); pos.setX(v, x * f); pos.setZ(v, z * f); if (k === 'body' && SHAPE !== 'hex') pos.setY(v, pos.getY(v) + 0.9 * Math.sin(a * 7 + pos.getY(v)) * (pos.getY(v) < 3.9 ? 1 : 0)); } geo.computeVertexNormals(); return geo; };
@@ -316,10 +319,10 @@ function ringState(rg) {
 function ringTitle(rg) {
   switch (rg.kind) {
     case 'bridge': return `다리 건설 → ${ISLANDS[rg.i + 1].name.slice(3)}`;
-    case 'rocket': return '우주선 발사';
+    case 'rocket': return '비행선 출항';
     case 'cap': return `배낭 확장 Lv${S.capLv + 1} (+${CAP_STEP})`;
     case 'speed': return `부츠 강화 Lv${S.speedLv + 1}`;
-    case 'robot': return `로봇 고용 (${S.robots[rg.i]}/${MAX_ROBOTS_PER_ISLAND})`;
+    case 'robot': return `골렘 고용 (${S.robots[rg.i]}/${MAX_ROBOTS_PER_ISLAND})`;
   }
 }
 function ringFinish(rg) {
@@ -327,7 +330,7 @@ function ringFinish(rg) {
     case 'bridge': S.bridges[rg.i] = true; buildBridge(rg.i); sfx.done(); toast(`다리 완성! ${ISLANDS[rg.i + 1].name} 해금`); break;
     case 'cap': S.capLv++; sfx.done(); toast(`배낭 용량 ${cap()}`); break;
     case 'speed': S.speedLv++; sfx.done(); toast('이동 속도 증가'); break;
-    case 'robot': S.robots[rg.i]++; spawnRobot(rg.i); sfx.done(); toast('로봇 합류!'); break;
+    case 'robot': S.robots[rg.i]++; spawnRobot(rg.i); sfx.done(); toast('골렘 합류!'); break;
     case 'rocket': S.rocketPaid = true; startLaunch(); break;
   }
   rg.paid = 0; saveGame();
@@ -439,7 +442,7 @@ let contract = null, contractCd = 12;
 function newContract(i) {
   const th = ISLANDS[i]; const need = 6 + i * 3 + Math.floor(S.capLv * 1.5); const time = 55 + need * 3.2;
   contract = { i, need, got: 0, time, left: time, reward: Math.round(need * th.value * 2.6) };
-  toast(`새 셔틀 계약: 수정 ${need}개 → ${fmt(contract.reward)} 크레딧`, 3);
+  toast(`새 비행선 주문: 수정 ${need}개 → ${fmt(contract.reward)} 골드`, 3);
 }
 function updateContract(dt) {
   if (!contract) { contractCd -= dt; if (contractCd <= 0 && S.island === islandAt(player.pos.x)) { newContract(S.island); contractCd = 20; } return; }
@@ -527,7 +530,7 @@ function startLaunch() {
   G.launching = true; sfx.launch();
   const isl = islands[4]; const sh = cloneModel('Spaceship', 5.5); sh.obj.position.set(isl.cx + 8, 0.1, 0); sh.obj.rotation.y = Math.PI / 2; scene.add(sh.obj);
   const flame = new THREE.Mesh(new THREE.ConeGeometry(0.9, 4, 12), new THREE.MeshBasicMaterial({ color: 0xffb84a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })); flame.rotation.z = Math.PI / 2; flame.position.set(-3.6, 0, 0); sh.obj.add(flame);
-  launch = { sh, flame, t: 0 }; toast('발사 카운트다운…', 3);
+  launch = { sh, flame, t: 0 }; toast('출항 준비…', 3);
 }
 function updateLaunch(dt) {
   if (!launch) return; launch.t += dt; const t = launch.t;
@@ -539,7 +542,7 @@ function updateLaunch(dt) {
 }
 function showWin() {
   const m = Math.floor(S.time / 60), s = Math.floor(S.time % 60);
-  $('wintxt').innerHTML = `플레이 시간 ${m}분 ${s}초<br>채굴 ${fmt(S.mined)}개 · 판매 ${fmt(S.sold)}개 · 계약 ${S.contracts}건<br>로봇 ${S.robots.reduce((a, b) => a + b, 0)}대 · 운석 피격 ${S.hits}회`;
+  $('wintxt').innerHTML = `플레이 시간 ${m}분 ${s}초<br>채굴 ${fmt(S.mined)}개 · 판매 ${fmt(S.sold)}개 · 계약 ${S.contracts}건<br>골렘 ${S.robots.reduce((a, b) => a + b, 0)}대 · 낙석 피격 ${S.hits}회`;
   $('win').classList.remove('hidden'); G.paused = true;
 }
 
@@ -548,7 +551,7 @@ const G = { time: 0, paused: true, started: false, shake: 0, launching: false, r
 let camPos = V(0, 16, 14), camLook = V(0, 0, 0);
 function setIsland(i, silent) {
   if (G.curIsland === i && !silent) return; G.curIsland = i; S.island = i;
-  const th = ISLANDS[i]; scene.background = skyTex[th.sky] || new THREE.Color(0x05070f); scene.environment = skyTex[th.sky] || null; scene.environmentIntensity = 0.35;
+  const th = ISLANDS[i]; scene.background = skyGrad(i); scene.environment = skyTex[th.sky] || null; scene.environmentIntensity = 0.35;
   scene.backgroundIntensity = 1;
   scene.fog = new THREE.Fog(th.fog, 55, 140); sun.color.set(th.light); hemi.color.set(th.light);
   $('islname').textContent = th.name; $('islsub').textContent = th.sub; if (!silent) toast(`${th.name} · ${th.sub}`);
