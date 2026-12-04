@@ -74,3 +74,25 @@ body.ui-a .btns button,body.ui-c .btns button{background:none;border:8px solid t
 #win .big+.small,#win .big+.big{margin-top:10px}
 body.ui-a .big,body.ui-c .big,body.ui-a .small,body.ui-c .small,body.ui-a .btns button,body.ui-c .btns button{color:#3b220d!important;text-shadow:none!important}
 body .card .credits{color:#fff3d6!important;opacity:.85}
+
+/* v0.4.0: upgrade tree, story dialog, share card */
+#tree .card{max-height:92%}
+#treelist{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px;text-align:left}
+.tnode{position:relative;display:block;width:100%;box-sizing:border-box;padding:8px 86px 8px 12px;border:8px solid transparent;border-image:url(assets/ui2/adv_button_brown.png) 8 fill/8px;image-rendering:pixelated;background:none;color:#3b220d;font-family:Jua,sans-serif;font-size:16px;text-align:left}
+.tnode .tlv{font-size:13px;margin-left:6px}
+.tnode .tdesc{font-size:13px}
+.tnode .tpar{display:block;font-size:12px;opacity:.8}
+.tnode .tcost{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:15px;color:#7a1f10}
+.tnode.locked{opacity:.55}.tnode.maxed .tcost{color:#2a6a1a}
+.metaline{color:#ffd24a;font-size:13px;margin:-4px 0 8px}
+#dlg{position:fixed;left:0;right:0;bottom:calc(14px + var(--sb));z-index:30;display:flex;justify-content:center;padding:0 10px}
+#dlg.hidden{display:none}
+#dlg .dbox{position:relative;width:min(560px,100%);box-sizing:border-box;border:14px solid transparent;border-image:url(assets/ui2/adv_panel_brown_dark_corners_a.png) 22 fill/14px;padding:4px 10px 8px;color:#fff3d6;font-family:Jua,sans-serif;filter:drop-shadow(0 4px 8px #000a)}
+#dlg .dname{color:#ffd24a;font-size:15px;margin-bottom:4px}
+#dlgtext{font-size:17px;line-height:1.45;min-height:50px}
+#dlgnext{float:right;margin:4px 0 0}
+.tnode{padding:3px 78px 3px 8px;font-size:15px}
+.tnode .tdesc{font-size:12px}
+#tree .card h1{font-size:24px;margin:2px 0}#tree .card p{margin:2px 0}
+#treeclose{position:sticky;bottom:0}
+#treelist{gap:5px;margin:6px 0 8px}

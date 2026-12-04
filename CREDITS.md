@@ -19,3 +19,4 @@
 - Alchemy workshop (Potionstation_decorated), Cauldron: KayKit Mystery Monthly - Witch, CC0, Kay Lousberg
 - Mana shrine: KayKit Medieval Hexagon, CC0, Kay Lousberg
 - Effects: Effekseer sample effects (see fx/SAMPLES-LICENCE-readme.txt)
+- Mage (NPC alchemist Aether): KayKit Adventurers, CC0, Kay Lousberg
