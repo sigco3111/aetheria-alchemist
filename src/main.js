@@ -7,7 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export const VERSION = 'v0.4.1';
+export const VERSION = 'v0.4.2';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const qs = new URLSearchParams(location.search);
@@ -16,10 +16,10 @@ const qs = new URLSearchParams(location.search);
 const R = 13, SPACING = 36;
 const ISLANDS = [
   { name: '1. 초원 하늘섬', sub: '튜토리얼 · 이끼 낀 초원', ground: 0x6d7385, rim: 0x59d2ff, crystal: 0x4cc8ff, value: 4, sky: 'day', fog: 0x2a3f66, light: 0xdfeaff, meteor: 0 },
-  { name: '2. 서리 하늘섬', sub: '미끄러운 빙판 · 낙석 주의', ground: 0xa9d3e8, rim: 0xbff0ff, crystal: 0x9ff3ff, value: 9, sky: 'day', fog: 0x16304a, light: 0xe8f6ff, meteor: 9 },
+  { name: '2. 서리 하늘섬', sub: '미끄러운 빙판 · 낙석 주의', ground: 0xa9d3e8, rim: 0xbff0ff, crystal: 0x9ff3ff, value: 9, sky: 'day', fog: 0x16304a, light: 0xe8f6ff, meteor: 7 },
   { name: '3. 화염 하늘섬', sub: '고가 수정 · 낙석 빈번', ground: 0x5a3b36, rim: 0xff6a2a, crystal: 0xff5a3a, value: 20, sky: 'day', fog: 0x4a2a30, light: 0xffd2b0, meteor: 5.5 },
-  { name: '4. 요정 하늘섬', sub: '발광 포자 · 골렘 효율 UP', ground: 0x3b5a55, rim: 0xb86bff, crystal: 0xc36bff, value: 42, sky: 'day', fog: 0x2a1f4a, light: 0xe6d0ff, meteor: 6.5, robotBonus: 1.5 },
-  { name: '5. 비행선 부두', sub: '비행선을 띄우세요', ground: 0x7a7f8f, rim: 0xffd04a, crystal: 0xffdc4a, value: 90, sky: 'day', fog: 0x2a3550, light: 0xfff2d8, meteor: 8 },
+  { name: '4. 요정 하늘섬', sub: '발광 포자 · 골렘 효율 UP', ground: 0x3b5a55, rim: 0xb86bff, crystal: 0xc36bff, value: 42, sky: 'day', fog: 0x2a1f4a, light: 0xe6d0ff, meteor: 4.3, robotBonus: 1.5 },
+  { name: '5. 비행선 부두', sub: '비행선을 띄우세요', ground: 0x7a7f8f, rim: 0xffd04a, crystal: 0xffdc4a, value: 90, sky: 'day', fog: 0x2a3550, light: 0xfff2d8, meteor: 3.4 },
 ];
 const BRIDGE_COST = [150, 600, 2000, 5500];
 const ROCKET_COST = 14000;
@@ -458,6 +458,7 @@ function spawnRobot(i) {
 function updateRobots(dt) {
   for (const r of robots) {
     if (r.ride) { r.obj.position.copy(r.ridePos); if (r.m.mixer) { playAnim(r, 'Idle'); r.m.mixer.update(dt); } continue; }
+    if (r.stun > 0) { r.stun -= dt; if (r.kv) { r.pos.x += r.kv.x * dt; r.pos.z += r.kv.z * dt; r.kv.x *= 0.9; r.kv.z *= 0.9; } r.obj.position.copy(r.pos); r.obj.rotation.z = Math.sin(G.time * 30) * 0.15; if (r.m.mixer) { playAnim(r, 'Idle'); r.m.mixer.update(dt); } if (r.stun <= 0) { r.obj.rotation.z = 0; r.kv = null; } continue; }
     const isl = islands[r.i]; const sp = 3.4 * (ISLANDS[r.i].robotBonus || 1) * (1 + 0.04 * S.speedLv) * (1 + 0.15 * T('golem'));
     let goal = null;
     const rc = Math.min(6, 4 + S.capLv);
@@ -568,7 +569,8 @@ function updateMeteors(dt) {
     else if (!m.hit) {
       const k = (m.t - m.warn) / 0.35; m.rock.visible = true; m.rock.position.set(m.x + 6 * (1 - k), 0.4 + 26 * (1 - k) * (1 - k), m.z); m.rock.rotation.x += dt * 5;
       if (k >= 1) { m.hit = true; m.rock.visible = false; sfx.boom(); burst(V(m.x, 0.5, m.z), 0xffa04a, 40, 7, 8, 0.9); burst(V(m.x, 0.3, m.z), 0x888899, 24, 4, 3, 1.2); G.shake = 0.6;
-        if (Math.hypot(player.pos.x - m.x, player.pos.z - m.z) < 2.3 && player.stun <= 0) { const lost = Math.ceil(player.stack * 0.4 * (1 - 0.25 * T('guard'))); player.stack -= lost; S.hits++; player.stun = 0.7 * (1 - 0.25 * T('guard')); refreshStack(); sfx.hit(); floatText(player.pos.clone().setY(2), lost ? `-${lost} 수정` : '충돌!', 'bad'); const dx = player.pos.x - m.x, dz = player.pos.z - m.z, d = Math.hypot(dx, dz) || 1; player.vel.set(dx / d * 9, 0, dz / d * 9); for (let k = 0; k < Math.min(lost, 6); k++) burst(player.pos.clone().setY(1), ISLANDS[ci].crystal, 4, 5, 6); }
+        if (Math.hypot(player.pos.x - m.x, player.pos.z - m.z) < 2.3 && player.stun <= 0) { const lost = Math.ceil(player.stack * (1 - 0.2 * T('guard'))); player.stack -= lost; S.hits++; player.stun = 0.7 * (1 - 0.25 * T('guard')); refreshStack(); sfx.hit(); floatText(player.pos.clone().setY(2), lost ? `-${lost} 수정` : '충돌!', 'bad'); const dx = player.pos.x - m.x, dz = player.pos.z - m.z, d = Math.hypot(dx, dz) || 1; player.vel.set(dx / d * 9, 0, dz / d * 9); for (let k = 0; k < Math.min(lost, 6); k++) burst(player.pos.clone().setY(1), ISLANDS[ci].crystal, 4, 5, 6); }
+        for (const r of robots) { if (r.ride || r.i !== ci || r.stun > 0 || Math.hypot(r.pos.x - m.x, r.pos.z - m.z) >= 2.3) continue; const l = Math.ceil(r.carry * (1 - 0.2 * T('guard'))); r.carry -= l; r.stun = 1.6 * (1 - 0.25 * T('guard')); r.target = null; r.state = 'seek'; const dx = r.pos.x - m.x, dz = r.pos.z - m.z, d = Math.hypot(dx, dz) || 1; r.kv = { x: dx / d * 8, z: dz / d * 8 }; sfx.hit(); floatText(r.pos.clone().setY(2), l ? `골렘 -${l}` : '골렘 충돌!', 'bad'); burst(r.pos.clone().setY(1), 0xffd04a, 8, 5, 6); }
         m.scorch.visible = true; m.scorch.material.opacity = 0.6; m.ring.visible = false; }
     } else { m.scorch.material.opacity -= dt * 0.12; if (m.scorch.material.opacity <= 0) { world.remove(m.ring, m.scorch, m.rock); meteors.splice(i, 1); } }
   }
@@ -704,7 +706,7 @@ const TREE = [
   { id: 'market', name: '시장 거래', desc: '판매 골드 +8%', max: 5, base: 300, mul: 2.0, req: null },
   { id: 'boost', name: '비약 정제', desc: '부스트 쿨다운 -20%', max: 3, base: 700, mul: 2.4, req: 'reach' },
   { id: 'golem', name: '골렘 태엽', desc: '골렘 이동 +15%', max: 3, base: 800, mul: 2.4, req: 'market' },
-  { id: 'guard', name: '마력 방패', desc: '낙석 피해/기절 -25%', max: 3, base: 1500, mul: 2.6, req: 'boost' },
+  { id: 'guard', name: '마력 방패', desc: '낙석: 수정 손실 -20%p, 기절 -25% (골렘도)', max: 3, base: 1500, mul: 2.6, req: 'boost' },
 ];
 const treeCost = (n) => Math.round(n.base * Math.pow(n.mul, T(n.id)) * costScale());
 function renderTree() {
@@ -789,7 +791,7 @@ async function init() {
   requestAnimationFrame(frame);
   // debug / test hooks
   initFx();
-window.__g = { META, showDialog, openTree, shardsFor, showWin, makeCard, spawnRobot, startLaunch, renderer, camera, scene, setCtrl, tap, S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
+window.__g = { spawnMeteor, meteors, META, showDialog, openTree, shardsFor, showWin, makeCard, spawnRobot, startLaunch, renderer, camera, scene, setCtrl, tap, S, G, player, islands, rings, robots, contract: () => contract, addMoney: (n) => { S.money += n; }, tp: (i) => { player.pos.set(islandCx(i) + 2, 0, 2); }, start: startGame, buildBridge, ringFinish, toast, cap, speed, setIsland, mineAll: () => { for (const c of islands[islandAt(player.pos.x)].crystals) if (c.alive && player.stack < cap()) mineCrystal(c, true); }, version: VERSION };
   if (qs.get('auto') === '1') { startGame(); }
 }
 init();
